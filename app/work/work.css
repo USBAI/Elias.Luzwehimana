@@ -392,3 +392,28 @@ i[data-kind=applied],i[data-kind=sent]{background:#c9cdc2!important}
   .w-views button>b{display:none}
   .w-views .w-due{position:absolute;top:4px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;font-size:10px}
 }
+
+/* booked vs not confirmed */
+.c-only{display:flex;gap:3px;padding:3px;border:1px solid var(--line-2);border-radius:999px}
+.c-only button{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted)}
+.c-only button[data-active=true]{background:var(--ink);color:var(--lime)}
+.c-only b{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#fff1c9;color:#6b4a00;font-size:11px}
+.c-chip[data-state=pending]{background:repeating-linear-gradient(135deg,#fff 0 6px,#f6f7f1 6px 12px)!important;color:var(--ink)!important;border:1px dashed #9aa192;border-left-width:3px;border-left-style:dashed}
+.c-chip[data-state=todo]{opacity:.92}
+.c-q{display:inline-grid;place-items:center;width:14px;height:14px;margin-right:5px;border-radius:50%;background:#e0a100;color:#fff;font-size:10px;font-weight:700;vertical-align:1px}
+.c-dots i[data-state=pending]{background:#fff!important;box-shadow:inset 0 0 0 1.5px #6b7264}
+.c-legend .c-legend-state i[data-state=booked]{background:var(--ink)}
+.c-legend .c-legend-state i[data-state=pending]{background:repeating-linear-gradient(135deg,#fff 0 3px,#c9cdc2 3px 5px);box-shadow:inset 0 0 0 1px #9aa192}
+.c-legend .c-legend-state:nth-child(2){margin-right:10px}
+.c-agenda li{position:relative}
+.c-agenda button[data-state=pending]{background:repeating-linear-gradient(135deg,#fff 0 8px,#f6f7f1 8px 16px)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px #c9cdc2}
+.c-agenda button[data-state=pending] .c-time,.c-agenda button[data-state=pending] .c-what span{color:#4c5345!important}
+.c-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.c-tags em{margin-top:0!important}
+.c-state[data-state=booked]{background:#e3f1cf!important;color:#2f5a12!important}
+.c-state[data-state=pending]{background:#fff1c9!important;color:#6b4a00!important}
+.c-state[data-state=todo]{background:#fff!important;color:var(--muted)!important}
+.c-agenda button[data-kind=interview][data-state=booked] .c-state{background:var(--lime)!important;color:var(--ink)!important}
+.c-confirm{position:absolute;top:10px;right:10px;width:auto!important;padding:5px 11px!important;border-radius:999px!important;background:var(--ink)!important;color:var(--lime)!important;font-size:12px;font-weight:600}
+@media(max-width:640px){.c-only{order:4;width:100%}.c-only button{flex:1;justify-content:center;padding:0 6px}}
+.c-agenda li:has(.c-confirm) > button:first-child{padding-right:112px}

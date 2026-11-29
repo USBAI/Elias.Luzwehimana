@@ -56,7 +56,11 @@ export type Prep = Base & PrepInput;
 export const EVENT_KINDS = ["interview", "call", "deadline", "task", "personal"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 export const EVENT_LABEL: Record<EventKind, string> = { interview: "Interview", call: "Call", deadline: "Deadline", task: "Task", personal: "Personal" };
-export type EventInput = { title: string; date: string; start: string; end: string; kind: EventKind; link: string; jobId: string; notes: string };
+/* Booked: the time is agreed. Pending: proposed or waiting for an answer, not confirmed yet. */
+export const EVENT_STATES = ["booked", "pending"] as const;
+export type EventState = (typeof EVENT_STATES)[number];
+export const EVENT_STATE_LABEL: Record<EventState, string> = { booked: "Booked", pending: "Not confirmed" };
+export type EventInput = { title: string; date: string; start: string; end: string; kind: EventKind; state: EventState; link: string; jobId: string; notes: string };
 export type CalEvent = Base & EventInput;
 
 /* Stats: one document per day with the count of every list by status, stored as JSON. */
@@ -108,7 +112,7 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
   events: {
     required: ["title", "date"],
     fields: {
-      title: (v) => text(v, 160), date, start: time, end: time, kind: (v) => oneOf(EVENT_KINDS, v, "task"), link, jobId: (v) => text(v, 40), notes: (v) => text(v, 3000),
+      title: (v) => text(v, 160), date, start: time, end: time, kind: (v) => oneOf(EVENT_KINDS, v, "task"), state: (v) => oneOf(EVENT_STATES, v, "booked"), link, jobId: (v) => text(v, 40), notes: (v) => text(v, 3000),
     },
   },
   stats: {
