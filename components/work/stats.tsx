@@ -143,7 +143,7 @@ function Chart({ title, sub, days, series, extra }: { title: string; sub: string
           <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} role="img" aria-label={`${title}: ${series.map((s) => `${s.label} ${s.values[last]}`).join(", ")}`}
             onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)}>
             {ticks.map((v) => <g key={v}><line x1={L} x2={w - R} y1={y(v)} y2={y(v)} className="s-grid" /><text x={L - 8} y={y(v) + 4} className="s-axis" textAnchor="end">{v}</text></g>)}
-            {days.map((d, i) => (i % every === 0 || i === last) && (i === last || last - i >= every / 2) ? <text key={d} x={x(i)} y={H - 6} className="s-axis" textAnchor={i === 0 && n > 1 ? "start" : i === last && n > 1 ? "end" : "middle"}>{label(d)}</text> : null)}
+            {days.map((d, i) => (i % every === 0 || i === last) && (i === last || x(last) - x(i) >= 58) ? <text key={d} x={x(i)} y={H - 6} className="s-axis" textAnchor={i === 0 && n > 1 ? "start" : i === last && n > 1 ? "end" : "middle"}>{label(d)}</text> : null)}
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="s-cross" />}
             {shown.map((s) => (
               <g key={s.label}>

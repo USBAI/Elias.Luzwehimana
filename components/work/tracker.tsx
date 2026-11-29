@@ -165,11 +165,11 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
 
       <nav className="w-views" aria-label="Sections">
         {(Object.keys(VIEWS) as View[]).map((v) => (
-          <button key={v} data-active={panel === "lists" && view === v} onClick={() => go("lists", v)}>{VIEWS[v].label}<b>{data[v].length}</b></button>
+          <button key={v} data-active={panel === "lists" && view === v} onClick={() => go("lists", v)}><Icon name={v} />{VIEWS[v].label}<b>{data[v].length}</b></button>
         ))}
         <span className="w-views-gap" aria-hidden />
-        <button data-active={panel === "calendar"} onClick={() => go("calendar")}>Calendar{due > 0 && <b className="w-due">{due}</b>}</button>
-        <button data-active={panel === "stats"} onClick={() => go("stats")}>Stats</button>
+        <button data-active={panel === "calendar"} onClick={() => go("calendar")}><Icon name="calendar" />Calendar{due > 0 && <b className="w-due">{due}</b>}</button>
+        <button data-active={panel === "stats"} onClick={() => go("stats")}><Icon name="stats" />Stats</button>
       </nav>
 
       {error && <p className="w-error" role="alert">{error}</p>}
@@ -264,6 +264,19 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
       {editing && <Editor key={view} noun={cfg.noun} fields={cfg.fields} item={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSave={save} onRemove={remove} />}
     </main>
   );
+}
+
+/* Small line icons for the phone tab bar. */
+const ICONS: Record<string, string> = {
+  jobs: "M4 8h16v11H4zM9 8V5h6v3",
+  contacts: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1.5-4 4.5-5 8-5s6.5 1 8 5",
+  emails: "M3 6h18v12H3zM3 7l9 6 9-6",
+  platforms: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  calendar: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
+  stats: "M4 19l5-6 4 3 7-9M4 4v16h16",
+};
+function Icon({ name }: { name: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[name]} /></svg>;
 }
 
 /* A card opens the editor, except interviews: those open the prep page for that role. */

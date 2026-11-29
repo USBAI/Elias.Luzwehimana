@@ -372,3 +372,23 @@ i[data-kind=applied],i[data-kind=sent]{background:#c9cdc2!important}
   .s-card h3{font-size:24px}
   .s-tip{min-width:140px}
 }
+
+/* polish */
+.c-agenda,.c-legend,.s-legend{padding:0;margin-left:0}
+.w-views button[data-active=true] .w-due{background:var(--lime);color:var(--ink)}
+.w-views svg{display:none}
+/* phone: the sections become an app-style tab bar pinned to the bottom, always in reach of the thumb */
+@media(max-width:640px){
+  .w-app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .w-top{position:relative}
+  .w-top .w-btn-ghost:last-child{position:absolute;top:0;right:0;height:36px;padding:0 14px;font-size:13px}
+  .w-tools:not(:has(input)){display:none}
+  .w-views{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;overflow:visible;
+    background:#ffffffeb;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-2);border-radius:0;box-shadow:0 -10px 30px #1d24190f}
+  .w-views-gap{display:none}
+  .w-views button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;height:54px;padding:0 2px;border:0;border-radius:14px;background:none;font-size:11px;font-weight:500;color:var(--muted);position:relative}
+  .w-views button[data-active=true]{background:var(--ink);color:var(--lime);border:0}
+  .w-views svg{display:block;width:20px;height:20px}
+  .w-views button>b{display:none}
+  .w-views .w-due{position:absolute;top:4px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;font-size:10px}
+}
