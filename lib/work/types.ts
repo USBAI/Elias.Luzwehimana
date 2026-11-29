@@ -1,13 +1,14 @@
-/* Five collections: roles to apply for, people contacted, collected emails for cold outreach, the platforms used to find roles, and interview prep (one per role). */
-export const COLLECTIONS = ["jobs", "contacts", "emails", "platforms", "prep"] as const;
+/* Collections: roles to apply for, people contacted, collected emails for cold outreach, the platforms used to find roles,
+   interview prep (one per role), calendar events, and one stats snapshot per day (the trendlines). */
+export const COLLECTIONS = ["jobs", "contacts", "emails", "platforms", "prep", "events", "stats"] as const;
 export type Col = (typeof COLLECTIONS)[number];
 export const isCol = (v: string): v is Col => (COLLECTIONS as readonly string[]).includes(v);
 
 type Base = { id: string; createdAt: string; updatedAt: string };
 
-export const STATUSES = ["saved", "applied", "interview", "offer", "rejected"] as const;
+export const STATUSES = ["saved", "human", "applied", "interview", "offer", "rejected"] as const;
 export type Status = (typeof STATUSES)[number];
-export const STATUS_LABEL: Record<Status, string> = { saved: "To apply", applied: "Applied", interview: "Interview", offer: "Offer", rejected: "Closed" };
+export const STATUS_LABEL: Record<Status, string> = { saved: "To apply", human: "Needs you", applied: "Applied", interview: "Interview", offer: "Offer", rejected: "Closed" };
 /* Priority: 1 founding engineer, 2 product or platform engineer, 3 everything else. Empty means "decide from the title". */
 export const TIERS = ["1", "2", "3"] as const;
 export type Tier = (typeof TIERS)[number];
@@ -51,9 +52,21 @@ export type PrepKey = (typeof PREP_SECTIONS)[number]["key"];
 export type PrepInput = { jobId: string; when: string; format: string; checklist: string } & Record<PrepKey, string>;
 export type Prep = Base & PrepInput;
 
+/* Calendar: your own entries. Next steps, applications and messages from the other lists show up next to them automatically. */
+export const EVENT_KINDS = ["interview", "call", "deadline", "task", "personal"] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+export const EVENT_LABEL: Record<EventKind, string> = { interview: "Interview", call: "Call", deadline: "Deadline", task: "Task", personal: "Personal" };
+export type EventInput = { title: string; date: string; start: string; end: string; kind: EventKind; link: string; jobId: string; notes: string };
+export type CalEvent = Base & EventInput;
+
+/* Stats: one document per day with the count of every list by status, stored as JSON. */
+export type Snapshot = { date: string; counts: string };
+export type Counts = Record<"jobs" | "contacts" | "emails", Record<string, number>>;
+
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
 const link = (v: unknown) => { const u = text(v, 600); return !u || /^https?:\/\//i.test(u) || u.includes("@") ? u : `https://${u}`; };
+const time = (v: unknown) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "");
 const oneOf = <T extends string>(list: readonly T[], v: unknown, fallback: T) => (list.includes(v as T) ? (v as T) : fallback);
 
 type Field = (v: unknown) => string;
@@ -91,6 +104,16 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
       jobId: (v) => text(v, 40), when: (v) => text(v, 120), format: (v) => text(v, 160), checklist: (v) => text(v, 4000),
       ...Object.fromEntries(PREP_SECTIONS.map((s) => [s.key, (v: unknown) => text(v, 20000)])),
     },
+  },
+  events: {
+    required: ["title", "date"],
+    fields: {
+      title: (v) => text(v, 160), date, start: time, end: time, kind: (v) => oneOf(EVENT_KINDS, v, "task"), link, jobId: (v) => text(v, 40), notes: (v) => text(v, 3000),
+    },
+  },
+  stats: {
+    required: ["date"],
+    fields: { date, counts: (v) => text(v, 4000) },
   },
 };
 

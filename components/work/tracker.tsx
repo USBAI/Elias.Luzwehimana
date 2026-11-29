@@ -3,8 +3,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CHANNELS, CONTACT_LABEL, CONTACT_STATUSES, PLATFORM_LABEL, PLATFORM_STATUSES, STATUSES, STATUS_LABEL, TIERS, TIER_LABEL, tierOf,
-  type Col, type Contact, type EmailLead, type Job, type Platform,
+  type CalEvent, type Contact, type EmailLead, type Job, type Platform, type Snapshot,
 } from "@/lib/work/types";
+import { Calendar, type CalItem } from "./calendar";
+import { Stats } from "./stats";
 
 type Item = { id: string; updatedAt: string; status: string; nextDate?: string } & Record<string, string>;
 type Field = { key: string; label: string; type?: "text" | "date" | "select" | "area"; options?: [string, string][]; wide?: boolean; required?: boolean; placeholder?: string };
@@ -79,10 +81,21 @@ const VIEWS: Record<View, { label: string; add: string; noun: string; fields: Fi
   platforms: { label: "Platforms", add: "+ Add platform", noun: "platform", fields: PLATFORM_FIELDS, statuses: pairs(PLATFORM_STATUSES, PLATFORM_LABEL), first: "todo" },
 };
 
-export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: EmailLead[]; platforms: Platform[]; loadError: string }) {
+type Panel = "lists" | "calendar" | "stats";
+
+export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: EmailLead[]; platforms: Platform[]; events: CalEvent[]; stats: Snapshot[]; loadError: string }) {
   const router = useRouter();
   const [data, setData] = useState<Record<View, Item[]>>({ jobs: props.jobs as unknown as Item[], contacts: props.contacts as unknown as Item[], emails: props.emails as unknown as Item[], platforms: props.platforms as unknown as Item[] });
   const [view, setView] = useState<View>("jobs");
+  const [panel, setPanel] = useState<Panel>("lists");
+  const [events, setEvents] = useState<Item[]>(props.events as unknown as Item[]);
+  useEffect(() => { const p = new URLSearchParams(location.search).get("tab"); if (p === "calendar" || p === "stats") setPanel(p); }, []);
+  const go = (p: Panel, v?: View) => { setPanel(p); if (v) setView(v); setQuery(""); history.replaceState(null, "", p === "lists" ? "/work" : `/work?tab=${p}`); };
+  const saveEvent = async (input: Record<string, string>, id?: string) => {
+    if (id) { const { item } = await api<{ item: Item }>(`/api/work/events/${id}`, "PATCH", input); setEvents((all) => all.map((e) => (e.id === id ? item : e))); }
+    else { const { item } = await api<{ item: Item }>("/api/work/events", "POST", input); setEvents((all) => [item, ...all]); }
+  };
+  const removeEvent = async (id: string) => { await api(`/api/work/events/${id}`, "DELETE"); setEvents((all) => all.filter((e) => e.id !== id)); };
   const [tab, setTab] = useState<Record<View, string>>({ jobs: "saved", contacts: "todo", emails: "todo", platforms: "todo" });
   const [tier, setTier] = useState("");
   const [copied, setCopied] = useState(false);
@@ -120,11 +133,11 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
   const move = (item: Item, status: string) => {
     if (item.status === status) return;
     const k = cfg.doneKey;
-    patch(view, item, { status, ...(k && status !== cfg.first && !item[k] ? { [k]: today() } : {}) });
+    patch(view, item, { status, ...(k && status !== cfg.first && status !== "human" && !item[k] ? { [k]: today() } : {}) });
   };
   const save = async (input: Record<string, string>, id?: string) => {
     const k = cfg.doneKey;
-    if (k && input.status !== cfg.first && !input[k]) input[k] = today();
+    if (k && input.status !== cfg.first && input.status !== "human" && !input[k]) input[k] = today();
     if (id) { const { item } = await api<{ item: Item }>(`/api/work/${view}/${id}`, "PATCH", input); setItems(view, (all) => all.map((j) => (j.id === id ? item : j))); }
     else { const { item } = await api<{ item: Item }>(`/api/work/${view}`, "POST", input); setItems(view, (all) => [item, ...all]); setTab((t) => ({ ...t, [view]: item.status })); }
     setEditing(null); setError("");
@@ -144,17 +157,27 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
           <p className="w-sub">{summary}</p>
         </div>
         <div className="w-tools">
-          <input className="w-search" type="search" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" />
-          <button className="w-btn w-btn-dark" onClick={() => setEditing("new")}>{cfg.add}</button>
+          {panel === "lists" && <input className="w-search" type="search" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" />}
+          {panel === "lists" && <button className="w-btn w-btn-dark" onClick={() => setEditing("new")}>{cfg.add}</button>}
           <button className="w-btn w-btn-ghost" onClick={signOut}>Sign out</button>
         </div>
       </header>
 
       <nav className="w-views" aria-label="Sections">
         {(Object.keys(VIEWS) as View[]).map((v) => (
-          <button key={v} data-active={view === v} onClick={() => { setView(v); setQuery(""); }}>{VIEWS[v].label}<b>{data[v].length}</b></button>
+          <button key={v} data-active={panel === "lists" && view === v} onClick={() => go("lists", v)}>{VIEWS[v].label}<b>{data[v].length}</b></button>
         ))}
+        <span className="w-views-gap" aria-hidden />
+        <button data-active={panel === "calendar"} onClick={() => go("calendar")}>Calendar{due > 0 && <b className="w-due">{due}</b>}</button>
+        <button data-active={panel === "stats"} onClick={() => go("stats")}>Stats</button>
       </nav>
+
+      {error && <p className="w-error" role="alert">{error}</p>}
+
+      {panel === "calendar" && <Calendar jobs={data.jobs as CalItem[]} contacts={data.contacts as CalItem[]} emails={data.emails as CalItem[]} events={events as CalItem[]}
+        onSave={saveEvent} onRemove={removeEvent} onOpen={(v, item) => { go("lists", v); setEditing(item as Item); }} />}
+      {panel === "stats" && <Stats jobs={data.jobs} contacts={data.contacts} emails={data.emails} stats={props.stats} />}
+      {panel === "lists" && <>
 
       {view === "jobs" && (
         <nav className="w-tiers" aria-label="Priority">
@@ -169,8 +192,6 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
           <button onClick={copyEmails} disabled={!count("emails", "todo")}>{copied ? "Copied" : "Copy the “To contact” addresses"}<b>{count("emails", "todo")}</b></button>
         </nav>
       )}
-
-      {error && <p className="w-error" role="alert">{error}</p>}
 
       {view === "platforms" ? (
         <section className="w-grid">
@@ -237,6 +258,8 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
           </section>
         </>
       )}
+
+      </>}
 
       {editing && <Editor key={view} noun={cfg.noun} fields={cfg.fields} item={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSave={save} onRemove={remove} />}
     </main>

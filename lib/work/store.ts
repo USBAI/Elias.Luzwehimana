@@ -74,3 +74,12 @@ export async function upsertBy(col: Col, key: string, value: string, patch: Reco
   if (existing) return (await update(col, existing.id, patch)) ?? existing;
   return add(col, { ...patch, [key]: value });
 }
+
+/* Today's date in Stockholm (the server runs in UTC). */
+export const stockholmDay = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+
+/* One stats document per day, overwritten through the day, so every list gets a point per day on the trendlines. */
+export async function snapshot(lists: Record<"jobs" | "contacts" | "emails", { status: string }[]>): Promise<Item> {
+  const counts = Object.fromEntries(Object.entries(lists).map(([k, items]) => [k, items.reduce<Record<string, number>>((m, j) => ((m[j.status] = (m[j.status] ?? 0) + 1), m), {})]));
+  return upsertBy("stats", "date", stockholmDay(), { counts: JSON.stringify(counts) });
+}
