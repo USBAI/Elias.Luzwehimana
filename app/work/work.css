@@ -515,3 +515,23 @@ i[data-kind=applied],i[data-kind=sent]{background:#c9cdc2!important}
   .i-tiles,.s-tiles.i-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .i-starrow button{width:40px;height:40px;font-size:26px}
 }
+
+/* Interviews: calm palette. Ink + one lime accent; everything else greys. */
+.i-steps li[data-state=done] i{background:var(--ink);border-color:var(--ink);color:#fff}
+.i-steps li[data-state=next] i{background:var(--lime);border-color:var(--ink);color:var(--ink);box-shadow:none}
+.i-steps li[data-state=missed] i{background:#fff;border:2px dashed #9aa192;color:var(--ink)}
+.i-steps li[data-state=done]::before,.i-steps li[data-state=next]::before{background:var(--ink)}
+.i-steps li[data-state=missed] span{color:var(--muted);text-decoration:line-through}
+.i-stars,.i-rated b,.i-starrow button[data-on=true]{color:var(--ink)!important}
+.i-stars em,.i-rated b em{color:#d4d7cd}
+.i-rate{background:var(--surface);border-color:var(--line)}
+.i-rlabel{color:var(--ink)}
+.work .i-note{border-color:var(--line-2)}
+.i-next em{background:#fff;color:var(--ink);border:1px solid #ffffff55}
+.i-next[data-pending=true]{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.i-next[data-pending=true] em{border-color:var(--line-2)}
+.i-wait{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:10px 12px;border-radius:14px;background:var(--surface);font-size:13.5px;color:#4c5345}
+.i-wait span{flex:1;min-width:0;overflow-wrap:anywhere}
+.i-wait b{font-weight:600;color:var(--ink);white-space:nowrap}
+.i-card[data-status=offer]{box-shadow:0 0 0 2px var(--ink)}
+.i-group h3 b{background:var(--surface);color:var(--ink)}

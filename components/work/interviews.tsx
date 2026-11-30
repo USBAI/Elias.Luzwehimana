@@ -17,10 +17,12 @@ export function Interviews({ jobs, events, onPatch }: { jobs: Row[]; events: Row
   const nextOf = (j: Row) => {
     const own = events.filter((e) => e.jobId === j.id && e.date >= t).sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")))[0];
     if (own) return { date: own.date, time: own.start || "", what: own.title, pending: own.state === "pending" };
-    if (j.nextDate && j.nextDate >= t) return { date: j.nextDate, time: (j.nextStep.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/) || [""])[0].replace(".", ":"), what: j.nextStep || "Next step", pending: false };
+    const up = parseSteps(j.steps).find((s) => s.state === "next");
+    if (up?.date && up.date >= t) return { date: up.date, time: (j.nextStep.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/) || [""])[0].replace(".", ":"), what: up.name, pending: false };
     return null;
   };
-  const rows = list.map((j) => ({ j, steps: parseSteps(j.steps), next: nextOf(j) }));
+  /* In progress also shows when they owe you an answer: the follow-up date on the role. */
+  const rows = list.map((j) => ({ j, steps: parseSteps(j.steps), next: nextOf(j), follow: j.nextDate && !nextOf(j) ? j.nextDate : "" }));
   const upcoming = rows.filter((r) => r.next).sort((a, b) => (a.next!.date + a.next!.time).localeCompare(b.next!.date + b.next!.time));
   const waiting = rows.filter((r) => !r.next).sort((a, b) => doneCount(b.steps) - doneCount(a.steps));
   const save = (j: Row, steps: Step[]) => onPatch(j, { steps: JSON.stringify(steps) });
@@ -41,14 +43,14 @@ export function Interviews({ jobs, events, onPatch }: { jobs: Row[]; events: Row
   return (
     <section className="i-wrap">
       <div className="s-tiles i-tiles">
-        <div className="s-tile"><span>In process</span><b>{rows.length}</b><small>roles in Interview or Offer</small></div>
-        <div className="s-tile"><span>Coming up</span><b>{upcoming.length}</b><small>{upcoming[0] ? `next: ${upcoming[0].j.company}, ${day(upcoming[0].next!.date)}${upcoming[0].next!.time ? ` ${upcoming[0].next!.time}` : ""}` : "nothing booked"}</small></div>
+        <div className="s-tile"><span>Active</span><b>{rows.length}</b><small>roles in Interview or Offer</small></div>
+        <div className="s-tile"><span>Upcoming</span><b>{upcoming.length}</b><small>{upcoming[0] ? `next: ${upcoming[0].j.company}, ${day(upcoming[0].next!.date)}${upcoming[0].next!.time ? ` ${upcoming[0].next!.time}` : ""}` : "nothing booked"}</small></div>
+        <div className="s-tile"><span>In progress</span><b>{waiting.length}</b><small>waiting on them or not booked</small></div>
         <div className="s-tile"><span>Your rating</span><b>{avgRating(rows) || "–"}</b><small>average of the steps you rated</small></div>
-        <div className="s-tile"><span>Waiting on them</span><b>{waiting.length}</b><small>step done, no next date yet</small></div>
       </div>
 
-      <Group title="Upcoming" hint="Booked or due from today, soonest first" rows={upcoming} onCycle={cycle} onAdvance={advance} editing={editing} setEditing={setEditing} onSave={save} />
-      <Group title="In progress" hint="A step is done and you are waiting to hear back" rows={waiting} onCycle={cycle} onAdvance={advance} editing={editing} setEditing={setEditing} onSave={save} />
+      <Group title="Upcoming" hint="Next step is booked, soonest first" rows={upcoming} onCycle={cycle} onAdvance={advance} editing={editing} setEditing={setEditing} onSave={save} />
+      <Group title="In progress" hint="Waiting to hear back, or the next step isn't booked yet" rows={waiting} onCycle={cycle} onAdvance={advance} editing={editing} setEditing={setEditing} onSave={save} />
     </section>
   );
 }
@@ -56,7 +58,7 @@ export function Interviews({ jobs, events, onPatch }: { jobs: Row[]; events: Row
 const doneCount = (s: Step[]) => s.filter((x) => x.state === "done").length;
 const avgRating = (rows: { steps: Step[] }[]) => { const r = rows.flatMap((x) => x.steps.filter((s) => s.rating > 0).map((s) => s.rating)); return r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(1) : ""; };
 
-type R = { j: Row; steps: Step[]; next: { date: string; time: string; what: string; pending: boolean } | null };
+type R = { j: Row; steps: Step[]; next: { date: string; time: string; what: string; pending: boolean } | null; follow: string };
 function Group({ title, hint, rows, onCycle, onAdvance, editing, setEditing, onSave }: {
   title: string; hint: string; rows: R[]; onCycle: (j: Row, s: Step[], i: number) => void; onAdvance: (j: Row, s: Step[]) => void;
   editing: string | null; setEditing: (id: string | null) => void; onSave: (j: Row, s: Step[]) => Promise<void>;
@@ -66,7 +68,7 @@ function Group({ title, hint, rows, onCycle, onAdvance, editing, setEditing, onS
       <header><h3>{title}<b>{rows.length}</b></h3><p>{hint}</p></header>
       {rows.length === 0 && <p className="s-empty">Nothing here right now.</p>}
       <div className="i-list">
-        {rows.map(({ j, steps, next }) => {
+        {rows.map(({ j, steps, next, follow }) => {
           const done = doneCount(steps), current = steps.find((s) => s.state === "next");
           return (
             <article key={j.id} className="i-card" data-status={j.status}>
@@ -75,6 +77,7 @@ function Group({ title, hint, rows, onCycle, onAdvance, editing, setEditing, onS
                 <span className="i-count" aria-label={`${done} of ${steps.length} steps done`}><b>{done}</b>/{steps.length}</span>
               </div>
               {next && <div className="i-next" data-pending={next.pending}><b>{day(next.date)}{next.time && ` · ${next.time}`}</b><span>{next.what}</span>{next.pending && <em>Not confirmed</em>}</div>}
+              {!next && <div className="i-wait"><span>{j.nextStep || "Waiting for their reply"}</span>{follow && <b>Follow up {day(follow)}</b>}</div>}
               <ol className="i-steps" style={{ ["--n" as string]: steps.length }}>
                 {steps.map((s, i) => (
                   <li key={i} data-state={s.state}>
