@@ -186,7 +186,7 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
       {panel === "calendar" && <Calendar jobs={data.jobs as CalItem[]} contacts={data.contacts as CalItem[]} emails={data.emails as CalItem[]} events={events as CalItem[]}
         onSave={saveEvent} onRemove={removeEvent} onOpen={(v, item) => { go("lists", v); setEditing(item as Item); }} />}
       {panel === "interviews" && <Interviews jobs={data.jobs} events={events} onPatch={(job, change) => patch("jobs", job as Item, change)} />}
-      {panel === "stats" && <Stats jobs={data.jobs} contacts={data.contacts} emails={data.emails} stats={props.stats} />}
+      {panel === "stats" && <Stats jobs={data.jobs} contacts={data.contacts} emails={data.emails} events={events} />}
       {panel === "lists" && <>
 
       {view === "jobs" && (
