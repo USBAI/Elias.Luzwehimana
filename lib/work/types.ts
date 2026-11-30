@@ -66,11 +66,13 @@ export type CalEvent = Base & EventInput;
 /* Interview roadmap: up to five steps per role, stored on the role as JSON in "steps". */
 export const STEP_STATES = ["done", "next", "todo", "missed"] as const;
 export type StepState = (typeof STEP_STATES)[number];
-export type Step = { name: string; state: StepState; date: string };
+/* rating: your own prediction of how the step went, 1 (poor) to 5 (great); 0 = not rated yet. note: what you think went well or not. */
+export type Step = { name: string; state: StepState; date: string; rating: number; note: string };
+export const RATING_LABEL = ["Not rated", "Poor", "Weak", "OK", "Good", "Great"];
 export const DEFAULT_STEPS = ["Screening", "Interview", "Technical", "Final", "Offer"];
 export const parseSteps = (raw?: string): Step[] => {
-  try { const a = JSON.parse(raw || "[]"); if (Array.isArray(a) && a.length) return a.slice(0, 5).map((x) => ({ name: String(x.name || "Step"), state: (STEP_STATES as readonly string[]).includes(x.state) ? x.state : "todo", date: String(x.date || "") })); } catch {}
-  return DEFAULT_STEPS.map((name, i) => ({ name, state: i === 0 ? "next" : "todo", date: "" }));
+  try { const a = JSON.parse(raw || "[]"); if (Array.isArray(a) && a.length) return a.slice(0, 5).map((x) => ({ name: String(x.name || "Step"), state: (STEP_STATES as readonly string[]).includes(x.state) ? x.state : "todo", date: String(x.date || ""), rating: Math.max(0, Math.min(5, Math.round(Number(x.rating) || 0))), note: String(x.note || "").slice(0, 300) })); } catch {}
+  return DEFAULT_STEPS.map((name, i) => ({ name, state: i === 0 ? "next" : "todo", date: "", rating: 0, note: "" }));
 };
 
 /* Stats: one document per day with the count of every list by status, stored as JSON. */

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { parseSteps, type Step, type StepState } from "@/lib/work/types";
+import { RATING_LABEL, parseSteps, type Step, type StepState } from "@/lib/work/types";
 
 type Row = { id: string; status: string } & Record<string, string>;
 const iso = (d: Date) => d.toLocaleDateString("sv-SE");
@@ -43,6 +43,7 @@ export function Interviews({ jobs, events, onPatch }: { jobs: Row[]; events: Row
       <div className="s-tiles i-tiles">
         <div className="s-tile"><span>In process</span><b>{rows.length}</b><small>roles in Interview or Offer</small></div>
         <div className="s-tile"><span>Coming up</span><b>{upcoming.length}</b><small>{upcoming[0] ? `next: ${upcoming[0].j.company}, ${day(upcoming[0].next!.date)}${upcoming[0].next!.time ? ` ${upcoming[0].next!.time}` : ""}` : "nothing booked"}</small></div>
+        <div className="s-tile"><span>Your rating</span><b>{avgRating(rows) || "–"}</b><small>average of the steps you rated</small></div>
         <div className="s-tile"><span>Waiting on them</span><b>{waiting.length}</b><small>step done, no next date yet</small></div>
       </div>
 
@@ -53,6 +54,7 @@ export function Interviews({ jobs, events, onPatch }: { jobs: Row[]; events: Row
 }
 
 const doneCount = (s: Step[]) => s.filter((x) => x.state === "done").length;
+const avgRating = (rows: { steps: Step[] }[]) => { const r = rows.flatMap((x) => x.steps.filter((s) => s.rating > 0).map((s) => s.rating)); return r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(1) : ""; };
 
 type R = { j: Row; steps: Step[]; next: { date: string; time: string; what: string; pending: boolean } | null };
 function Group({ title, hint, rows, onCycle, onAdvance, editing, setEditing, onSave }: {
@@ -81,9 +83,11 @@ function Group({ title, hint, rows, onCycle, onAdvance, editing, setEditing, onS
                     </button>
                     <span>{s.name}</span>
                     {s.date && <small>{day(s.date).replace(/^\w+ /, "")}</small>}
+                    {s.rating > 0 && <small className="i-stars" aria-label={`You rated it ${s.rating} of 5`}>{"★".repeat(s.rating)}<em>{"★".repeat(5 - s.rating)}</em></small>}
                   </li>
                 ))}
               </ol>
+              <Rate steps={steps} onRate={(i, rating, note) => onSave(j, steps.map((x, k) => (k === i ? { ...x, rating, note } : x)))} />
               {editing === j.id ? <StepEditor steps={steps} onCancel={() => setEditing(null)} onSave={async (s) => { await onSave(j, s); setEditing(null); }} /> : (
                 <div className="i-foot">
                   <span className="i-now">{current ? <>Now: <b>{current.name}</b></> : done === steps.length ? "All steps done" : "Tap a step to set where you are"}</span>
@@ -102,9 +106,39 @@ function Group({ title, hint, rows, onCycle, onAdvance, editing, setEditing, onS
   );
 }
 
+/* After a step, rate how you think it went (your prediction). Shows for the latest finished step until it is rated. */
+function Rate({ steps, onRate }: { steps: Step[]; onRate: (i: number, rating: number, note: string) => void }) {
+  const i = steps.map((s) => s.state === "done" || s.state === "missed").lastIndexOf(true);
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState(i >= 0 ? steps[i].note : "");
+  const [hover, setHover] = useState(0);
+  if (i < 0) return null;
+  const s = steps[i];
+  if (s.rating > 0 && !open) return (
+    <button className="i-rated" onClick={() => { setNote(s.note); setOpen(true); }}>
+      <span>{s.name}: you rated it</span><b>{"★".repeat(s.rating)}<em>{"★".repeat(5 - s.rating)}</em></b><span className="i-rlabel">{RATING_LABEL[s.rating]}</span>
+      {s.note && <q>{s.note}</q>}
+    </button>
+  );
+  return (
+    <div className="i-rate">
+      <span className="i-rq">How do you think <b>{s.name}</b> went?</span>
+      <div className="i-starrow" role="radiogroup" aria-label={`Rate ${s.name}`} onMouseLeave={() => setHover(0)}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} role="radio" aria-checked={s.rating === n} aria-label={`${n}, ${RATING_LABEL[n]}`} data-on={(hover || s.rating) >= n}
+            onMouseEnter={() => setHover(n)} onClick={() => { onRate(i, n, note.trim()); setOpen(false); }}>★</button>
+        ))}
+        <span className="i-rlabel">{RATING_LABEL[hover || s.rating]}</span>
+      </div>
+      <input className="i-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional: what went well, what to fix" maxLength={300}
+        onBlur={() => s.rating > 0 && note.trim() !== s.note && onRate(i, s.rating, note.trim())} />
+    </div>
+  );
+}
+
 function StepEditor({ steps, onSave, onCancel }: { steps: Step[]; onSave: (s: Step[]) => Promise<void>; onCancel: () => void }) {
-  const [rows, setRows] = useState<Step[]>(() => [...steps, ...Array.from({ length: Math.max(0, 5 - steps.length) }, () => ({ name: "", state: "todo" as StepState, date: "" }))].slice(0, 5));
-  const set = (i: number, k: keyof Step, v: string) => setRows((r) => r.map((x, n) => (n === i ? { ...x, [k]: v } : x)));
+  const [rows, setRows] = useState<Step[]>(() => [...steps, ...Array.from({ length: Math.max(0, 5 - steps.length) }, () => ({ name: "", state: "todo" as StepState, date: "", rating: 0, note: "" }))].slice(0, 5));
+  const set = (i: number, k: keyof Step, v: string | number) => setRows((r) => r.map((x, n) => (n === i ? { ...x, [k]: v } : x)));
   return (
     <form className="i-edit" onSubmit={(e) => { e.preventDefault(); onSave(rows.filter((r) => r.name.trim()).map((r) => ({ ...r, name: r.name.trim() }))); }}>
       <p>Up to five steps. Leave a row empty to drop it.</p>
@@ -114,6 +148,7 @@ function StepEditor({ steps, onSave, onCancel }: { steps: Step[]; onSave: (s: St
           <input value={r.name} onChange={(e) => set(i, "name", e.target.value)} placeholder={i === 0 ? "Screening" : i === 4 ? "Offer" : "Step"} aria-label={`Step ${i + 1} name`} />
           <select value={r.state} onChange={(e) => set(i, "state", e.target.value)} aria-label={`Step ${i + 1} status`}>{(["todo", "next", "done", "missed"] as StepState[]).map((s) => <option key={s} value={s}>{STATE_LABEL[s]}</option>)}</select>
           <input type="date" value={r.date} onChange={(e) => set(i, "date", e.target.value)} aria-label={`Step ${i + 1} date`} />
+          <select value={r.rating} onChange={(e) => set(i, "rating", Number(e.target.value))} aria-label={`Step ${i + 1} your rating`}>{RATING_LABEL.map((l, n) => <option key={n} value={n}>{n ? `${"★".repeat(n)} ${l}` : "No rating"}</option>)}</select>
         </div>
       ))}
       <footer><button type="button" className="w-btn w-btn-ghost" onClick={onCancel}>Cancel</button><button className="w-btn w-btn-dark">Save steps</button></footer>
