@@ -17,7 +17,7 @@ export const tierOf = (job: Record<string, string | undefined>): Tier =>
   (TIERS as readonly string[]).includes(job.tier ?? "") ? (job.tier as Tier)
     : /founding|first engineer|founder/i.test(job.role ?? "") ? "1"
     : /product|platform/i.test(job.role ?? "") ? "2" : "3";
-export type JobInput = { company: string; role: string; url: string; location: string; source: string; salary: string; tier: string; status: Status; appliedAt: string; nextStep: string; nextDate: string; notes: string };
+export type JobInput = { company: string; role: string; url: string; location: string; source: string; salary: string; tier: string; status: Status; appliedAt: string; nextStep: string; nextDate: string; notes: string; steps: string };
 export type Job = Base & JobInput;
 
 export const CONTACT_STATUSES = ["todo", "sent", "replied", "call", "closed"] as const;
@@ -63,6 +63,16 @@ export const EVENT_STATE_LABEL: Record<EventState, string> = { booked: "Booked",
 export type EventInput = { title: string; date: string; start: string; end: string; kind: EventKind; state: EventState; link: string; jobId: string; notes: string };
 export type CalEvent = Base & EventInput;
 
+/* Interview roadmap: up to five steps per role, stored on the role as JSON in "steps". */
+export const STEP_STATES = ["done", "next", "todo", "missed"] as const;
+export type StepState = (typeof STEP_STATES)[number];
+export type Step = { name: string; state: StepState; date: string };
+export const DEFAULT_STEPS = ["Screening", "Interview", "Technical", "Final", "Offer"];
+export const parseSteps = (raw?: string): Step[] => {
+  try { const a = JSON.parse(raw || "[]"); if (Array.isArray(a) && a.length) return a.slice(0, 5).map((x) => ({ name: String(x.name || "Step"), state: (STEP_STATES as readonly string[]).includes(x.state) ? x.state : "todo", date: String(x.date || "") })); } catch {}
+  return DEFAULT_STEPS.map((name, i) => ({ name, state: i === 0 ? "next" : "todo", date: "" }));
+};
+
 /* Stats: one document per day with the count of every list by status, stored as JSON. */
 export type Snapshot = { date: string; counts: string };
 export type Counts = Record<"jobs" | "contacts" | "emails", Record<string, number>>;
@@ -79,7 +89,7 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
     required: ["company", "role"],
     fields: {
       company: (v) => text(v, 120), role: (v) => text(v, 160), url: link, location: (v) => text(v, 120), source: (v) => text(v, 80), salary: (v) => text(v, 80), tier: (v) => oneOf(["", ...TIERS], v, ""),
-      status: (v) => oneOf(STATUSES, v, "saved"), appliedAt: date, nextStep: (v) => text(v, 200), nextDate: date, notes: (v) => text(v, 6000),
+      status: (v) => oneOf(STATUSES, v, "saved"), appliedAt: date, nextStep: (v) => text(v, 200), nextDate: date, notes: (v) => text(v, 6000), steps: (v) => text(v, 2000),
     },
   },
   contacts: {

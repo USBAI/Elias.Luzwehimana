@@ -7,6 +7,7 @@ import {
 } from "@/lib/work/types";
 import { Calendar, type CalItem } from "./calendar";
 import { Stats } from "./stats";
+import { Interviews } from "./interviews";
 
 type Item = { id: string; updatedAt: string; status: string; nextDate?: string } & Record<string, string>;
 type Field = { key: string; label: string; type?: "text" | "date" | "select" | "area"; options?: [string, string][]; wide?: boolean; required?: boolean; placeholder?: string };
@@ -81,7 +82,7 @@ const VIEWS: Record<View, { label: string; add: string; noun: string; fields: Fi
   platforms: { label: "Platforms", add: "+ Add platform", noun: "platform", fields: PLATFORM_FIELDS, statuses: pairs(PLATFORM_STATUSES, PLATFORM_LABEL), first: "todo" },
 };
 
-type Panel = "lists" | "calendar" | "stats";
+type Panel = "lists" | "interviews" | "calendar" | "stats";
 
 export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: EmailLead[]; platforms: Platform[]; events: CalEvent[]; stats: Snapshot[]; loadError: string }) {
   const router = useRouter();
@@ -89,7 +90,7 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
   const [view, setView] = useState<View>("jobs");
   const [panel, setPanel] = useState<Panel>("lists");
   const [events, setEvents] = useState<Item[]>(props.events as unknown as Item[]);
-  useEffect(() => { const p = new URLSearchParams(location.search).get("tab"); if (p === "calendar" || p === "stats") setPanel(p); }, []);
+  useEffect(() => { const p = new URLSearchParams(location.search).get("tab"); if (p === "calendar" || p === "stats" || p === "interviews") setPanel(p); }, []);
   const go = (p: Panel, v?: View) => { setPanel(p); if (v) setView(v); setQuery(""); history.replaceState(null, "", p === "lists" ? "/work" : `/work?tab=${p}`); };
   const saveEvent = async (input: Record<string, string>, id?: string) => {
     if (id) { const { item } = await api<{ item: Item }>(`/api/work/events/${id}`, "PATCH", input); setEvents((all) => all.map((e) => (e.id === id ? item : e))); }
@@ -165,17 +166,26 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
 
       <nav className="w-views" aria-label="Sections">
         {(Object.keys(VIEWS) as View[]).map((v) => (
-          <button key={v} data-active={panel === "lists" && view === v} onClick={() => go("lists", v)}><Icon name={v} />{VIEWS[v].label}<b>{data[v].length}</b></button>
+          <button key={v} data-more={v === "emails" || v === "platforms"} data-active={panel === "lists" && view === v} onClick={() => go("lists", v)}><Icon name={v} />{VIEWS[v].label}<b>{data[v].length}</b></button>
         ))}
         <span className="w-views-gap" aria-hidden />
+        <button data-active={panel === "interviews"} onClick={() => go("interviews")}><Icon name="interviews" />Interviews<b>{count("jobs", "interview") + count("jobs", "offer")}</b></button>
         <button data-active={panel === "calendar"} onClick={() => go("calendar")}><Icon name="calendar" />Calendar{due > 0 && <b className="w-due">{due}</b>}</button>
         <button data-active={panel === "stats"} onClick={() => go("stats")}><Icon name="stats" />Stats</button>
       </nav>
+
+      {/* Phone: Emails and Platforms sit here, so the bottom bar keeps five clear tabs. */}
+      {panel === "lists" && (view === "contacts" || view === "emails" || view === "platforms") && (
+        <nav className="w-more" aria-label="More lists">
+          {(["contacts", "emails", "platforms"] as View[]).map((v) => <button key={v} data-active={view === v} onClick={() => go("lists", v)}>{VIEWS[v].label}<b>{data[v].length}</b></button>)}
+        </nav>
+      )}
 
       {error && <p className="w-error" role="alert">{error}</p>}
 
       {panel === "calendar" && <Calendar jobs={data.jobs as CalItem[]} contacts={data.contacts as CalItem[]} emails={data.emails as CalItem[]} events={events as CalItem[]}
         onSave={saveEvent} onRemove={removeEvent} onOpen={(v, item) => { go("lists", v); setEditing(item as Item); }} />}
+      {panel === "interviews" && <Interviews jobs={data.jobs} events={events} onPatch={(job, change) => patch("jobs", job as Item, change)} />}
       {panel === "stats" && <Stats jobs={data.jobs} contacts={data.contacts} emails={data.emails} stats={props.stats} />}
       {panel === "lists" && <>
 
@@ -274,6 +284,7 @@ const ICONS: Record<string, string> = {
   platforms: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   calendar: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
   stats: "M4 19l5-6 4 3 7-9M4 4v16h16",
+  interviews: "M5 12h3l2-5 4 10 2-5h3",
 };
 function Icon({ name }: { name: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[name]} /></svg>;
