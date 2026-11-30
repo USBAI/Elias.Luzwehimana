@@ -1,11 +1,17 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CONTACT_LABEL, CONTACT_STATUSES, TIERS, TIER_LABEL, parseSteps, tierOf } from "@/lib/work/types";
+import { CONTACT_LABEL, CONTACT_STATUSES, STATUSES, STATUS_LABEL, TIERS, TIER_LABEL, parseSteps, tierOf, type Counts } from "@/lib/work/types";
 
 type Row = { id: string; status: string } & Record<string, string>;
 type Snap = { date: string; counts: string };
+type Series = { label: string; color: string; values: number[] };
 
-/* Stats: a short report on everything in the tracker. Line charts for trends, donuts for shares,
+/* Categorical slots in fixed order for the trend charts. */
+const PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
+const RANGES = [["14", "14 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All"]] as const;
+const label = (s: string) => at(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+/* Stats: trend charts first (activity per day, board and outreach by status), then a short report. Donuts for shares,
    plain numbers for the funnel. Ink for the main series, lime for the one thing to notice, grey for the rest. */
 const iso = (d: Date) => d.toLocaleDateString("sv-SE");
 const today = () => iso(new Date());
@@ -19,8 +25,7 @@ const APPLIED = ["applied", "interview", "offer", "rejected"];
 const isInterview = (j: Row) => j.status === "interview" || j.status === "offer";
 
 export function Stats({ jobs, contacts, emails, events, stats = [] }: { jobs: Row[]; contacts: Row[]; emails: Row[]; events: Row[]; stats?: Snap[] }) {
-  const [weeks, setWeeks] = useState(8);
-  const [view, setView] = useState<"week" | "total">("week");
+  const weeks = 8;
   const t = today();
 
   const r = useMemo(() => {
@@ -74,13 +79,40 @@ export function Stats({ jobs, contacts, emails, events, stats = [] }: { jobs: Ro
     };
   }, [jobs, contacts, emails, events, weeks, t]);
 
-  /* Board over time from the daily snapshots. */
-  const board = useMemo(() => {
-    const rows = stats.map((s) => { try { return { date: s.date, c: JSON.parse(s.counts) as Record<string, Record<string, number>> }; } catch { return null; } })
-      .filter((x): x is { date: string; c: Record<string, Record<string, number>> } => !!x).sort((a, b) => a.date.localeCompare(b.date)).slice(-60);
-    const j = (x: (typeof rows)[number], ks: string[]) => ks.reduce((a, k) => a + (x.c.jobs?.[k] ?? 0), 0);
-    return { labels: rows.map((x) => short(x.date)), toApply: rows.map((x) => j(x, ["saved", "human"])), applied: rows.map((x) => j(x, ["applied", "interview", "offer", "rejected"])), interview: rows.map((x) => j(x, ["interview", "offer"])) };
+  /* Trend charts: activity per day from the dates on every item, status lines from the daily snapshots. */
+  const [range, setRange] = useState<string>("30");
+  const [total, setTotal] = useState(false);
+  const out = useMemo(() => [...contacts, ...emails], [contacts, emails]);
+  const first = useMemo(() => {
+    const all = [...jobs.map((j) => j.appliedAt || localDay(j.createdAt)), ...out.map((c) => c.sentAt || localDay(c.createdAt))].filter(Boolean).sort();
+    return all[0] || t;
+  }, [jobs, out, t]);
+  const days = useMemo(() => {
+    const n = range === "all" ? Math.max(1, Math.round((at(t).getTime() - at(first).getTime()) / 864e5) + 1) : Number(range);
+    return Array.from({ length: n }, (_, i) => addDays(t, i - n + 1));
+  }, [range, first, t]);
+  const perDay = (dates: string[]) => {
+    const m = new Map<string, number>(); for (const d of dates) if (d) m.set(d, (m.get(d) ?? 0) + 1);
+    let run = dates.filter((d) => d && d < days[0]).length;
+    return days.map((d) => (total ? (run += m.get(d) ?? 0) : m.get(d) ?? 0));
+  };
+  const activity: Series[] = [
+    { label: "Applications sent", color: PALETTE[0], values: perDay(jobs.map((j) => j.appliedAt)) },
+    { label: "Roles added", color: PALETTE[1], values: perDay(jobs.map((j) => localDay(j.createdAt))) },
+    { label: "Messages sent", color: PALETTE[2], values: perDay(out.map((c) => c.sentAt)) },
+    { label: "Replies", color: PALETTE[3], values: perDay(out.filter((c) => c.status === "replied" || c.status === "call").map((c) => localDay(c.updatedAt))) },
+    { label: "Interviews and calls", color: PALETTE[4], values: perDay(events.filter((e) => e.kind === "interview" || e.kind === "call").map((e) => e.date)) },
+    { label: "Rejections", color: PALETTE[5], values: perDay(jobs.filter((j) => j.status === "rejected").map((j) => localDay(j.updatedAt))) },
+  ];
+  const snaps = useMemo(() => {
+    const m = new Map<string, Counts>();
+    for (const x of stats) { try { m.set(x.date, JSON.parse(x.counts)); } catch {} }
+    return m;
   }, [stats]);
+  const snapDays = useMemo(() => { const known = [...snaps.keys()].sort(); return days.filter((d) => d >= (known[0] ?? t)); }, [snaps, days, t]);
+  const fromSnaps = (pickCount: (c: Counts) => number) => { let last = 0; return snapDays.map((d) => { const c = snaps.get(d); if (c) last = pickCount(c); return last; }); };
+  const pipeline: Series[] = STATUSES.map((st, i) => ({ label: STATUS_LABEL[st], color: PALETTE[i], values: fromSnaps((c) => c.jobs?.[st] ?? 0) }));
+  const people: Series[] = CONTACT_STATUSES.map((st, i) => ({ label: CONTACT_LABEL[st], color: PALETTE[i], values: fromSnaps((c) => (c.contacts?.[st] ?? 0) + (c.emails?.[st] ?? 0)) }));
 
   const funnel = [
     { k: "Found", n: jobs.length, note: `${r.added7} added this week` },
@@ -91,7 +123,6 @@ export function Stats({ jobs, contacts, emails, events, stats = [] }: { jobs: Ro
   ];
   const avg = r.ratings.length ? (r.ratings.reduce((a, b) => a + b, 0) / r.ratings.length).toFixed(1) : "–";
   const delta = r.thisWeek - r.lastWeek;
-  const pace = view === "week" ? r.weekly : r.total;
 
   return (
     <section className="r-wrap">
@@ -102,17 +133,16 @@ export function Stats({ jobs, contacts, emails, events, stats = [] }: { jobs: Ro
         <Kpi k="Outreach replies" v={`${pct(r.replied.length, r.reached.length)}%`} sub={`${r.replied.length} of ${r.reached.length} people`} />
       </div>
 
-      <Card title="Pace" q="Applications, interviews and outreach over time" wide extra={
-        <div className="r-ctl">
-          <div className="r-seg">{(["week", "total"] as const).map((v) => <button key={v} data-active={view === v} onClick={() => setView(v)}>{v === "week" ? "Per week" : "Running total"}</button>)}</div>
-          <div className="r-seg">{[4, 8, 12].map((w) => <button key={w} data-active={weeks === w} onClick={() => setWeeks(w)}>{w}w</button>)}</div>
-        </div>}>
-        <Line labels={r.wk.map((w) => short(w))} series={[
-          { name: "Applications", values: pace.applied, tone: "ink" },
-          { name: "Led to interview", values: pace.interview, tone: "lime" },
-          { name: "Outreach sent", values: pace.outreach, tone: "grey" },
-        ]} />
-      </Card>
+      <div className="s-filters" role="group" aria-label="Time range">
+        {RANGES.map(([v, l]) => <button key={v} data-active={range === v} onClick={() => setRange(v)}>{l}</button>)}
+      </div>
+      <Chart title="Activity" sub={total ? "Running total since the start" : "Per day · tap a name to hide it"} days={days} series={activity}
+        extra={<div className="s-seg" role="group" aria-label="Show"><button data-active={!total} onClick={() => setTotal(false)}>Per day</button><button data-active={total} onClick={() => setTotal(true)}>Total</button></div>} />
+      <div className="s-two">
+        <Chart title="Roles by status" sub="How each column on the board changes" days={snapDays} series={pipeline} />
+        <Chart title="People and emails by status" sub="Outreach from to contact to call booked" days={snapDays} series={people} />
+      </div>
+      {snapDays.length < 3 && <p className="s-note">The status trendlines gain one point for every day you open /work. Activity above already goes back to the start.</p>}
 
       <Card title="Funnel" q="How far do applications get?" wide>
         <ol className="r-flow">
@@ -139,16 +169,6 @@ export function Stats({ jobs, contacts, emails, events, stats = [] }: { jobs: Ro
         <Card title="Outreach" q="Are people answering?">
           <Donut total={contacts.length + emails.length} label="people" parts={r.outreach.map((o) => ({ k: o.k, n: o.n, tone: o.hi ? "lime" : o.k === "Sent" ? "ink" : "grey" }))} />
           <p className="r-note">{contacts.length} people and {emails.length} cold emails.</p>
-        </Card>
-
-        <Card title="Board over time" q="How the board has moved, day by day">
-          {board.labels.length > 1
-            ? <Line labels={board.labels} small series={[
-                { name: "Applied", values: board.applied, tone: "ink" },
-                { name: "In interviews", values: board.interview, tone: "lime" },
-                { name: "To apply", values: board.toApply, tone: "grey" },
-              ]} />
-            : <p className="r-note">Builds up from today, one point per day you open the portal.</p>}
         </Card>
 
         <Card title="Interviews" q="How far do they get, and how do I think they went?">
@@ -178,44 +198,6 @@ function Card({ title, q, extra, wide, children }: { title: string; q: string; e
 }
 
 type Tone = "ink" | "lime" | "grey";
-function Line({ labels, series, small }: { labels: string[]; series: { name: string; values: number[]; tone: Tone }[]; small?: boolean }) {
-  const [hover, setHover] = useState<number | null>(null);
-  /* Draw at the real pixel width so text and lines keep their size on every screen. */
-  const box = useRef<HTMLDivElement>(null);
-  const [W, setW] = useState(640);
-  useEffect(() => {
-    const el = box.current; if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.round(e.contentRect.width))));
-    ro.observe(el); return () => ro.disconnect();
-  }, []);
-  const H = small ? 200 : W < 500 ? 220 : 260, L = 30, R = 12, T = 14, B = 26;
-  const max = Math.max(1, ...series.flatMap((s) => s.values));
-  const nice = max <= 4 ? 4 : Math.ceil(max / 4) * 4;
-  const n = labels.length;
-  const x = (i: number) => L + (n <= 1 ? 0 : (i * (W - L - R)) / (n - 1));
-  const y = (v: number) => T + (H - T - B) * (1 - v / nice);
-  const every = Math.ceil(n / Math.max(3, Math.floor(W / 90)));
-  const path = (v: number[]) => v.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join("");
-  const pick = (e: React.PointerEvent<SVGSVGElement>) => {
-    const b = e.currentTarget.getBoundingClientRect(); const px = ((e.clientX - b.left) / b.width) * W;
-    setHover(Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * (n - 1)))));
-  };
-  const lime = series.find((s) => s.tone === "lime");
-  return (
-    <div className="r-line" ref={box}>
-      <ul className="r-legend">{series.map((s) => <li key={s.name}><i data-tone={s.tone} />{s.name}<b>{hover !== null ? s.values[hover] : s.values.at(-1)}</b></li>)}<li className="r-when">{hover !== null ? labels[hover] : `latest · ${labels.at(-1) ?? ""}`}</li></ul>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={series.map((s) => `${s.name}: ${s.values.join(", ")}`).join("; ")} onPointerMove={pick} onPointerLeave={() => setHover(null)}>
-        {[0, 1, 2, 3, 4].map((g) => { const v = (nice / 4) * g; return <g key={g}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="r-grid-l" /><text x={L - 8} y={y(v) + 4} textAnchor="end">{v}</text></g>; })}
-        {labels.map((l, i) => ((i % every === 0 && n - 1 - i >= every * 0.75) || i === n - 1) && <text key={i} x={x(i)} y={H - 6} textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}>{l}</text>)}
-        {lime && <path d={`${path(lime.values)}L${x(n - 1)},${y(0)}L${x(0)},${y(0)}Z`} className="r-area" />}
-        {[...series].reverse().map((s) => <path key={s.name} d={path(s.values)} className="r-path" data-tone={s.tone} />)}
-        {series.map((s) => <circle key={s.name} cx={x(n - 1)} cy={y(s.values.at(-1) ?? 0)} r={4} className="r-dot" data-tone={s.tone} />)}
-        {hover !== null && <g><line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="r-cross" />{series.map((s) => <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r={5} className="r-dot" data-tone={s.tone} />)}</g>}
-      </svg>
-    </div>
-  );
-}
-
 function Donut({ parts, total, label }: { parts: { k: string; n: number; tone: Tone }[]; total: number; label: string }) {
   const sum = parts.reduce((a, p) => a + p.n, 0); const C = 2 * Math.PI * 42; let off = 0;
   const gap = parts.filter((p) => p.n).length > 1 ? 2 : 0;
@@ -238,4 +220,79 @@ function Table({ rows, head }: { rows: { k: string; applied: number; interview: 
       <tbody>{rows.filter((x) => x.applied).map((x) => <tr key={x.k}><td>{x.k}</td><td>{x.applied}</td><td>{x.interview}</td><td data-hi={pct(x.interview, x.applied) >= 30}>{pct(x.interview, x.applied)}%</td></tr>)}</tbody>
     </table>
   );
+}
+
+function Chart({ title, sub, days, series, extra }: { title: string; sub: string; days: string[]; series: Series[]; extra?: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(640);
+  const [hover, setHover] = useState<number | null>(null);
+  const [table, setTable] = useState(false);
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(260, Math.round(e.contentRect.width)))); ro.observe(el);
+    return () => ro.disconnect();
+  }, [table]);
+
+  const shown = series.filter((s) => !hidden.has(s.label));
+  const H = w < 520 ? 200 : 240, L = 34, R = 12, T = 12, B = 26;
+  const max = Math.max(1, ...shown.flatMap((s) => s.values));
+  const step = niceStep(max), top = Math.ceil(max / step) * step;
+  const n = days.length, x = (i: number) => L + (n <= 1 ? (w - L - R) / 2 : (i / (n - 1)) * (w - L - R)), y = (v: number) => T + (1 - v / top) * (H - T - B);
+  const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
+  const every = Math.max(1, Math.ceil(n / (w < 520 ? 4 : 7)));
+  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * w;
+    setHover(n <= 1 ? 0 : Math.min(n - 1, Math.max(0, Math.round(((px - L) / (w - L - R)) * (n - 1)))));
+  };
+  const toggle = (l: string) => setHidden((h) => { const next = new Set(h); if (next.has(l)) next.delete(l); else if (series.length - next.size > 1) next.add(l); return next; });
+  const last = n - 1;
+
+  return (
+    <article className="s-card">
+      <header>
+        <div><h3>{title}</h3><p>{sub}</p></div>
+        <div className="s-actions">{extra}<button className="s-link" onClick={() => setTable((v) => !v)}>{table ? "Chart" : "Table"}</button></div>
+      </header>
+      <ul className="s-legend">
+        {series.map((s) => (
+          <li key={s.label}><button data-off={hidden.has(s.label)} onClick={() => toggle(s.label)} aria-pressed={!hidden.has(s.label)}>
+            <i style={{ background: s.color }} />{s.label}<b>{n ? s.values[hover ?? last] : 0}</b>
+          </button></li>
+        ))}
+      </ul>
+      {n === 0 ? <p className="s-empty">No data in this range yet.</p> : table ? (
+        <div className="s-table"><table>
+          <thead><tr><th>Date</th>{series.map((s) => <th key={s.label}>{s.label}</th>)}</tr></thead>
+          <tbody>{days.map((d, i) => ({ d, i })).reverse().map(({ d, i }) => <tr key={d}><td>{label(d)}</td>{series.map((s) => <td key={s.label}>{s.values[i]}</td>)}</tr>)}</tbody>
+        </table></div>
+      ) : (
+        <div className="s-plot" ref={box}>
+          <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} role="img" aria-label={`${title}: ${series.map((s) => `${s.label} ${s.values[last]}`).join(", ")}`}
+            onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)}>
+            {ticks.map((v) => <g key={v}><line x1={L} x2={w - R} y1={y(v)} y2={y(v)} className="s-grid" /><text x={L - 8} y={y(v) + 4} className="s-axis" textAnchor="end">{v}</text></g>)}
+            {days.map((d, i) => (i % every === 0 || i === last) && (i === last || x(last) - x(i) >= 58) ? <text key={d} x={x(i)} y={H - 6} className="s-axis" textAnchor={i === 0 && n > 1 ? "start" : i === last && n > 1 ? "end" : "middle"}>{label(d)}</text> : null)}
+            {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="s-cross" />}
+            {shown.map((s) => (
+              <g key={s.label}>
+                {n > 1 && <polyline points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
+                {(n <= 1 || hover !== null) && <circle cx={x(hover ?? last)} cy={y(s.values[hover ?? last])} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />}
+              </g>
+            ))}
+          </svg>
+          {hover !== null && (
+            <div className="s-tip" style={{ left: Math.min(Math.max(x(hover), 90), w - 90) }}>
+              <b>{label(days[hover])}</b>
+              {shown.map((s) => <span key={s.label}><i style={{ background: s.color }} />{s.label}<em>{s.values[hover]}</em></span>)}
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function niceStep(max: number) {
+  const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw || 1))), r = raw / mag;
+  return Math.max(1, (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * mag);
 }
