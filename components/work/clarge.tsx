@@ -34,8 +34,13 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
     const inWeek = (s: Signal, from: number, to: number) => { const d = day(s); return d > addDays(t, -from) && d <= addDays(t, -to); };
     const pains = PAINS.filter((p) => p.key !== "other").map((p) => {
       const list = signals.filter((s) => s.pain === p.key).sort((a, b) => day(b).localeCompare(day(a)));
-      return { ...p, list, n: list.length, week: list.filter((s) => inWeek(s, 7, 0)).length, prev: list.filter((s) => inWeek(s, 14, 7)).length, owners: list.filter((s) => s.kind === "pain").length };
-    }).filter((p) => p.n).sort((a, b) => b.n - a.n || b.week - a.week);
+      const owners = list.filter((s) => s.kind === "pain" || s.kind === "request").length, vendors = list.filter((s) => s.kind === "post").length;
+      const week = list.filter((s) => inWeek(s, 7, 0)).length, prev = list.filter((s) => inWeek(s, 14, 7)).length;
+      /* Businesses saying it themselves count most; vendors show the problem is real but also that others already sell a fix. */
+      const score = owners * 3 + vendors + Math.max(0, week - prev);
+      const competition = vendors >= 6 ? "High" : vendors >= 3 ? "Medium" : "Low";
+      return { ...p, list, n: list.length, week, prev, owners, vendors, score, competition };
+    }).filter((p) => p.n).sort((a, b) => b.score - a.score || b.n - a.n);
     const perDay = (list: Signal[]) => {
       const m = new Map<string, number>(); for (const s of list) { const d = day(s); m.set(d, (m.get(d) ?? 0) + 1); }
       let run = list.filter((s) => day(s) < days[0]).length;
@@ -70,15 +75,27 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
         <p className="cl-meta"><b>{signals.length}</b> signals · <b>{r.week}</b> this week <em data-up={delta > 0}>{delta >= 0 ? "+" : ""}{delta}</em> · {r.platforms.map((p) => `${p.k} ${p.n}`).join(" · ")}</p>
       </div>
 
+      <div className="cl-kpis">
+        <div><span>Posts kept</span><b>{signals.length}</b><small>{r.week} this week</small></div>
+        <div><span>Problems found</span><b>{r.pains.length}</b><small>of {PAINS.length - 1} tracked</small></div>
+        <div><span>Businesses saying it</span><b>{signals.filter((s) => s.kind === "pain" || s.kind === "request").length}</b><small>the strongest signal</small></div>
+        <div data-accent><span>Leading problem</span><b className="cl-kpi-text">{top3[0]?.label ?? "–"}</b><small>{top3[0] ? `${top3[0].n} posts` : ""}</small></div>
+      </div>
+
       {top3.length > 0 && <>
         <h2 className="cl-h">What to build</h2>
         <div className="cl-ops">
           {top3.map((p, i) => (
             <article key={p.key} className="cl-op" data-lead={i === 0}>
-              <header><span className="cl-rank">#{i + 1}</span><span className="cl-count"><b>{p.n}</b> mentions · {pct(p.n, signals.length)}%{p.week > 0 && <em> · {p.week} this week</em>}</span></header>
+              <header><span className="cl-rank">#{i + 1}</span><span className="cl-count"><b>{p.n}</b> posts{p.week > 0 && <em> · {p.week} this week</em>}</span></header>
               <p className="cl-problem">{p.label}</p>
               <h3>{p.idea}</h3>
-              <p className="cl-price">{p.price} · {service(p.service)}</p>
+              <p className="cl-price">{p.price}</p>
+              <dl className="cl-facts">
+                <div><dt>Businesses say it</dt><dd>{p.owners}</dd></div>
+                <div><dt>Vendors selling a fix</dt><dd>{p.vendors}</dd></div>
+                <div><dt>Competition</dt><dd data-level={p.competition}>{p.competition}</dd></div>
+              </dl>
               <ul>{p.list.slice(0, 2).map((s) => <li key={s.id}>“{quote(s).slice(0, 140)}{quote(s).length > 140 ? "…" : ""}”{s.url && <a href={s.url} target="_blank" rel="noreferrer"> ↗</a>}</li>)}</ul>
               <button onClick={() => pick(p.key)}>See all {p.n} →</button>
             </article>
@@ -86,14 +103,21 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
         </div>
       </>}
 
-      <div className="cl-grid">
-        <Card title="All problems" q="Tap one to see the posts behind it">
-          <ol className="cl-rankList">{r.pains.map((p, i) => (
-            <li key={p.key} data-active={focus === p.key} onClick={() => pick(p.key)}>
-              <span className="cl-i">{i + 1}</span>
-              <div><b>{p.label}</b><small>{p.idea}</small></div>
-              <span className="cl-n"><b>{p.n}</b>{p.week !== p.prev && <em data-up={p.week > p.prev}>{p.week > p.prev ? "▲" : "▼"}</em>}</span>
-            </li>))}</ol>
+      <div className="cl-col">
+        <Card title="Compare" q="Ranked by businesses saying it themselves, then vendors, then growth. Tap a row for the posts.">
+          <div className="c-scroll"><table className="cl-table">
+            <thead><tr><th>#</th><th>Problem → what to build</th><th>Businesses</th><th>Vendors</th><th>Competition</th><th>7 days</th><th>Price</th></tr></thead>
+            <tbody>{r.pains.map((p, i) => (
+              <tr key={p.key} data-active={focus === p.key} onClick={() => pick(p.key)}>
+                <td className="cl-i">{i + 1}</td>
+                <td><b>{p.label}</b><small>{p.idea}</small></td>
+                <td className="cl-big">{p.owners}</td>
+                <td className="cl-big">{p.vendors}</td>
+                <td><span className="cl-level" data-level={p.competition}>{p.competition}</span></td>
+                <td>{p.week}{p.week !== p.prev && <em data-up={p.week > p.prev}>{p.week > p.prev ? " ▲" : " ▼"}</em>}</td>
+                <td className="cl-nowrap">{p.price}</td>
+              </tr>))}</tbody>
+          </table></div>
         </Card>
         <div className="cl-stack">
           <div className="s-filters" role="group" aria-label="Time range">
