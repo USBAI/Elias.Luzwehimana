@@ -1,6 +1,6 @@
 /* Collections: roles to apply for, people contacted, collected emails for cold outreach, the platforms used to find roles,
    interview prep (one per role), calendar events, and one stats snapshot per day (the trendlines). */
-export const COLLECTIONS = ["jobs", "contacts", "emails", "platforms", "prep", "events", "stats"] as const;
+export const COLLECTIONS = ["jobs", "contacts", "emails", "platforms", "prep", "events", "stats", "signals"] as const;
 export type Col = (typeof COLLECTIONS)[number];
 export const isCol = (v: string): v is Col => (COLLECTIONS as readonly string[]).includes(v);
 
@@ -75,6 +75,34 @@ export const parseSteps = (raw?: string): Step[] => {
   return DEFAULT_STEPS.map((name, i) => ({ name, state: i === 0 ? "next" : "todo", date: "", rating: 0, note: "" }));
 };
 
+/* Clarge research: demand signals from LinkedIn. Each one is a Scandinavian business asking for work that can be done
+   from a laptop as a paid service (contract, freelance, project), not a hire. Grouped by service to see what sells. */
+export const SERVICES = [
+  { key: "ai", label: "AI & automation", hint: "Chatbots, AI agents, workflow automation (Make, Zapier, n8n, Power Automate)", price: "3 000–5 000 kr" },
+  { key: "web", label: "Websites & webshops", hint: "WordPress, Shopify, Webflow, Wix: build, fix, speed, updates", price: "2 000–5 000 kr" },
+  { key: "integration", label: "Integrations & APIs", hint: "Connect systems: ERP, webshop, accounting, CRM, payments", price: "3 000–5 000 kr" },
+  { key: "data", label: "Data & reporting", hint: "Excel, Power BI, Looker, dashboards, data cleanup", price: "2 000–4 000 kr" },
+  { key: "crm", label: "CRM & sales tools", hint: "HubSpot, Pipedrive, Salesforce, Lime: setup, cleanup, automation", price: "2 000–4 000 kr" },
+  { key: "it", label: "Microsoft 365 & IT setup", hint: "M365, Google Workspace, SharePoint, Teams, email, devices", price: "1 000–3 000 kr" },
+  { key: "marketing", label: "Tracking, SEO & ads tech", hint: "GA4, Tag Manager, SEO audits, Google/Meta ads setup", price: "1 500–4 000 kr" },
+  { key: "cloud", label: "Cloud & hosting", hint: "AWS, Azure, domains, hosting moves, backups, DevOps", price: "3 000–5 000 kr" },
+  { key: "security", label: "Security & GDPR", hint: "Access reviews, MFA, GDPR checks, policies", price: "2 000–5 000 kr" },
+  { key: "apps", label: "Apps & internal tools", hint: "Small internal tools, prototypes, no-code apps", price: "3 000–5 000 kr" },
+  { key: "other", label: "Other", hint: "Anything else that can be done from a laptop", price: "" },
+] as const;
+export type ServiceKey = (typeof SERVICES)[number]["key"];
+export const SERVICE_KEYS = SERVICES.map((s) => s.key) as unknown as readonly ServiceKey[];
+export const COUNTRIES = ["SE", "NO", "DK", "FI"] as const;
+export const COUNTRY_LABEL: Record<(typeof COUNTRIES)[number], string> = { SE: "Sweden", NO: "Norway", DK: "Denmark", FI: "Finland" };
+export const SIGNAL_KINDS = ["job", "post", "request"] as const;
+export const CONTRACTS = ["freelance", "contract", "part-time", "project", "unknown"] as const;
+/* Lead status: what you have done with the business behind the signal. */
+export const LEAD_STATUSES = ["new", "contacted", "replied", "customer", "skip"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+export const LEAD_LABEL: Record<LeadStatus, string> = { new: "New", contacted: "Contacted", replied: "Replied", customer: "Customer", skip: "Skip" };
+export type SignalInput = { title: string; company: string; country: string; city: string; service: ServiceKey; kind: string; contract: string; source: string; url: string; postedAt: string; contact: string; contactUrl: string; size: string; status: LeadStatus; notes: string };
+export type Signal = Base & SignalInput;
+
 /* Stats: one document per day with the count of every list by status, stored as JSON. */
 export type Snapshot = { date: string; counts: string };
 export type Counts = Record<"jobs" | "contacts" | "emails", Record<string, number>>;
@@ -130,6 +158,15 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
   stats: {
     required: ["date"],
     fields: { date, counts: (v) => text(v, 4000) },
+  },
+  signals: {
+    required: ["title"],
+    fields: {
+      title: (v) => text(v, 200), company: (v) => text(v, 120), country: (v) => oneOf(["", ...COUNTRIES], v, ""), city: (v) => text(v, 80),
+      service: (v) => oneOf(SERVICE_KEYS, v, "other"), kind: (v) => oneOf(SIGNAL_KINDS, v, "job"), contract: (v) => oneOf(CONTRACTS, v, "unknown"),
+      source: (v) => text(v, 60), url: link, postedAt: date, contact: (v) => text(v, 120), contactUrl: link, size: (v) => text(v, 40),
+      status: (v) => oneOf(LEAD_STATUSES, v, "new"), notes: (v) => text(v, 3000),
+    },
   },
 };
 

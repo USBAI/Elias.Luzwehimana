@@ -4,10 +4,10 @@ import { CONTACT_LABEL, CONTACT_STATUSES, STATUSES, STATUS_LABEL, TIERS, TIER_LA
 
 type Row = { id: string; status: string } & Record<string, string>;
 type Snap = { date: string; counts: string };
-type Series = { label: string; color: string; values: number[] };
+export type Series = { label: string; color: string; values: number[] };
 
 /* Categorical slots in fixed order for the trend charts. */
-const PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
+export const PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
 const RANGES = [["14", "14 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All"]] as const;
 const label = (s: string) => at(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
@@ -190,15 +190,15 @@ export function Stats({ jobs, contacts, emails, events, stats = [] }: { jobs: Ro
   );
 }
 
-function Kpi({ k, v, sub, accent }: { k: string; v: number | string; sub: React.ReactNode; accent?: boolean }) {
+export function Kpi({ k, v, sub, accent }: { k: string; v: number | string; sub: React.ReactNode; accent?: boolean }) {
   return <div className="r-kpi" data-accent={accent}><span>{k}</span><b>{v}</b><small>{sub}</small></div>;
 }
-function Card({ title, q, extra, wide, children }: { title: string; q: string; extra?: React.ReactNode; wide?: boolean; children: React.ReactNode }) {
+export function Card({ title, q, extra, wide, children }: { title: string; q: string; extra?: React.ReactNode; wide?: boolean; children: React.ReactNode }) {
   return <article className="r-card" data-wide={wide}><header><div><h3>{title}</h3><p>{q}</p></div>{extra}</header>{children}</article>;
 }
 
 type Tone = "ink" | "lime" | "grey";
-function Donut({ parts, total, label }: { parts: { k: string; n: number; tone: Tone }[]; total: number; label: string }) {
+export function Donut({ parts, total, label }: { parts: { k: string; n: number; tone: Tone }[]; total: number; label: string }) {
   const sum = parts.reduce((a, p) => a + p.n, 0); const C = 2 * Math.PI * 42; let off = 0;
   const gap = parts.filter((p) => p.n).length > 1 ? 2 : 0;
   return (
@@ -222,7 +222,7 @@ function Table({ rows, head }: { rows: { k: string; applied: number; interview: 
   );
 }
 
-function Chart({ title, sub, days, series, extra }: { title: string; sub: string; days: string[]; series: Series[]; extra?: React.ReactNode }) {
+export function Chart({ title, sub, days, series, extra }: { title: string; sub: string; days: string[]; series: Series[]; extra?: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(640);
   const [hover, setHover] = useState<number | null>(null);

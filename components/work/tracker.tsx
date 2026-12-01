@@ -172,7 +172,16 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
         <button data-active={panel === "interviews"} onClick={() => go("interviews")}><Icon name="interviews" />Interviews<b>{count("jobs", "interview") + count("jobs", "offer")}</b></button>
         <button data-active={panel === "calendar"} onClick={() => go("calendar")}><Icon name="calendar" />Calendar{due > 0 && <b className="w-due">{due}</b>}</button>
         <button data-active={panel === "stats"} onClick={() => go("stats")}><Icon name="stats" />Stats</button>
+        <button data-more onClick={() => router.push("/work/clarge")}><Icon name="clarge" />Clarge</button>
       </nav>
+
+      {/* Phone: Clarge research sits under Stats, so the bottom bar keeps five tabs. */}
+      {panel === "stats" && (
+        <nav className="w-more w-more-phone" aria-label="Stats sections">
+          <button data-active={panel === "stats"} onClick={() => go("stats")}>Job search</button>
+          <button onClick={() => router.push("/work/clarge")}>Clarge</button>
+        </nav>
+      )}
 
       {/* Phone: Emails and Platforms sit here, so the bottom bar keeps five clear tabs. */}
       {panel === "lists" && (view === "contacts" || view === "emails" || view === "platforms") && (
@@ -285,6 +294,7 @@ const ICONS: Record<string, string> = {
   calendar: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
   stats: "M4 19l5-6 4 3 7-9M4 4v16h16",
   interviews: "M5 12h3l2-5 4 10 2-5h3",
+  clarge: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
 };
 function Icon({ name }: { name: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[name]} /></svg>;

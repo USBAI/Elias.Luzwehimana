@@ -613,3 +613,26 @@ i[data-tone=ink]{background:var(--ink)}i[data-tone=lime]{background:var(--lime);
   .r-tables{grid-template-columns:minmax(0,1fr)}
   .r-legend .r-when{margin-left:0;width:100%}
 }
+
+/* Clarge research */
+.c-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.c-table{min-width:620px}
+.c-table tbody tr{cursor:pointer}
+.c-table tbody tr:hover td{background:var(--surface)}
+.c-table tbody tr[data-active=true] td{background:#f3f9d6}
+.c-table td:first-child{display:flex;flex-direction:column;gap:2px;text-align:left}
+.c-table td:first-child small{font-size:11.5px;color:var(--muted);max-width:300px}
+.c-table td em{font-style:normal;font-size:10px;color:var(--muted)}
+.c-table td[data-hi=true]{font-weight:600}
+.c-table td:last-child{display:table-cell;white-space:nowrap}
+.c-leads{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.c-leads li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.c-leads li>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.c-leads a{font-size:14px;font-weight:500;color:var(--ink);text-decoration:none}
+.c-leads a:hover{text-decoration:underline}
+.c-leads small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.c-leads select{width:auto;height:32px;border:1px solid var(--line-2);border-radius:999px;padding:0 10px;background:#fff;font-size:12.5px;flex:none}
+@media(max-width:640px){
+  .w-views button[data-phone-active=true]{background:var(--ink);color:var(--lime);border:0}
+  .c-leads li{align-items:flex-start}
+}
