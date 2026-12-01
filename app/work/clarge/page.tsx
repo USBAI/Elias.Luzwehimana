@@ -20,7 +20,7 @@ export default async function ClargePage() {
         <div>
           <a className="w-kicker" href="/work">← Work</a>
           <h1>Clarge</h1>
-          <p className="w-sub">Service demand from LinkedIn · Sweden, Norway, Denmark, Finland</p>
+          <p className="w-sub">What Swedish small and medium businesses find hard, and the software Clarge should build for it</p>
         </div>
       </header>
       {error ? <p className="r-note">{error}</p> : <Clarge signals={signals} />}

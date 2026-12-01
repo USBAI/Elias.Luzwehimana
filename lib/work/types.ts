@@ -97,20 +97,20 @@ export const COUNTRY_LABEL: Record<(typeof COUNTRIES)[number], string> = { SE: "
 export const SIGNAL_KINDS = ["pain", "request", "post", "job"] as const;
 /* What a business says is hard. Each problem points at a service that fixes it. */
 export const PAINS = [
-  { key: "admin", label: "Manual admin & double entry", service: "integration" },
-  { key: "invoicing", label: "Invoicing, bookkeeping & cash flow", service: "integration" },
-  { key: "customers", label: "Getting new customers", service: "marketing" },
-  { key: "website", label: "Website not bringing business", service: "web" },
-  { key: "service", label: "Customer service & missed calls", service: "ai" },
-  { key: "booking", label: "Booking, scheduling & no-shows", service: "web" },
-  { key: "overview", label: "No overview of numbers", service: "data" },
-  { key: "systems", label: "Systems that don't talk", service: "integration" },
-  { key: "followup", label: "Sales follow-up & quotes", service: "crm" },
-  { key: "ai", label: "Unsure how to use AI", service: "ai" },
-  { key: "it", label: "IT problems & Microsoft 365", service: "it" },
-  { key: "security", label: "Security, phishing & GDPR", service: "security" },
-  { key: "time", label: "No time, owner does everything", service: "ai" },
-  { key: "other", label: "Other", service: "other" },
+  { key: "admin", label: "Manual admin & double entry", service: "integration", idea: "Sync between the tools you already use, so nothing is typed twice", price: "990–2 490 kr/mån" },
+  { key: "invoicing", label: "Invoicing, bookkeeping & cash flow", service: "integration", idea: "Invoice and payment-reminder autopilot on Fortnox or Visma", price: "490–1 490 kr/mån" },
+  { key: "customers", label: "Getting new customers", service: "marketing", idea: "Local lead engine: Google profile, reviews and follow-up on autopilot", price: "990–2 990 kr/mån" },
+  { key: "website", label: "Website not bringing business", service: "web", idea: "Website as a subscription, with leads tracked and reported", price: "490–1 990 kr/mån" },
+  { key: "service", label: "Customer service & missed calls", service: "ai", idea: "AI receptionist that answers calls, mail and chat", price: "990–2 990 kr/mån" },
+  { key: "booking", label: "Booking, scheduling & no-shows", service: "web", idea: "Booking with SMS reminders and deposits", price: "390–990 kr/mån" },
+  { key: "overview", label: "No overview of numbers", service: "data", idea: "Live dashboard of the numbers that matter, from Fortnox and the bank", price: "690–1 990 kr/mån" },
+  { key: "systems", label: "Systems that don't talk", service: "integration", idea: "Integration hub for small-business tools", price: "990–2 990 kr/mån" },
+  { key: "followup", label: "Sales follow-up & quotes", service: "crm", idea: "Quotes and follow-ups that never get forgotten", price: "490–1 490 kr/mån" },
+  { key: "ai", label: "Unsure how to use AI", service: "ai", idea: "AI assistant set up on the company's own documents", price: "990–2 990 kr/mån" },
+  { key: "it", label: "IT problems & Microsoft 365", service: "it", idea: "Managed Microsoft 365 for small teams", price: "149–299 kr/user/mån" },
+  { key: "security", label: "Security, phishing & GDPR", service: "security", idea: "Security baseline and phishing training for small teams", price: "99–249 kr/user/mån" },
+  { key: "time", label: "No time, owner does everything", service: "ai", idea: "AI back-office assistant for owners who do everything", price: "990–2 490 kr/mån" },
+  { key: "other", label: "Other", service: "other", idea: "", price: "" },
 ] as const;
 export const PAIN_KEYS = PAINS.map((p) => p.key);
 export const CONTRACTS = ["freelance", "contract", "part-time", "project", "unknown"] as const;
