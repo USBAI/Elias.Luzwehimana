@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { COUNTRIES, COUNTRY_LABEL, LEAD_LABEL, LEAD_STATUSES, SERVICES, type LeadStatus, type Signal } from "@/lib/work/types";
+import { PAINS, COUNTRIES, COUNTRY_LABEL, LEAD_LABEL, LEAD_STATUSES, SERVICES, type LeadStatus, type Signal } from "@/lib/work/types";
 import { Card, Chart, Donut, Kpi, PALETTE, type Series } from "./stats";
 
 /* Clarge research: what Scandinavian businesses ask for that can be sold as a fixed-price service from a laptop.
@@ -11,7 +11,7 @@ const addDays = (s: string, n: number) => { const d = at(s); d.setDate(d.getDate
 const short = (s: string) => (s ? at(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const RANGES = [["14", "14 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All"]] as const;
-const KINDS = [["", "All"], ["request", "Asking for help"], ["post", "Offering (competitors)"]] as const;
+const KINDS = [["", "All"], ["pain", "Problems businesses mention"], ["request", "Asking for help"], ["post", "Vendors describing problems"]] as const;
 const label = (k: string) => SERVICES.find((s) => s.key === k)?.label ?? "Other";
 const day = (s: Signal) => s.postedAt || (s.createdAt ? iso(new Date(s.createdAt)) : "");
 
@@ -44,7 +44,8 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
     const series: Series[] = ranked.slice(0, 6).map((x, i) => ({ label: x.label, color: PALETTE[i], values: perDay(signals.filter((s) => s.service === x.key)) }));
     const countries = COUNTRIES.map((c, i) => ({ k: COUNTRY_LABEL[c], n: signals.filter((s) => s.country === c).length, tone: (i === 0 ? "ink" : i === 1 ? "lime" : "grey") as "ink" | "lime" | "grey" }));
     const platforms = [...new Set(signals.map((s) => s.source || "Unknown"))].map((k) => ({ k, n: signals.filter((s) => (s.source || "Unknown") === k).length, remote: signals.filter((s) => (s.source || "Unknown") === k && s.remote === "yes").length })).sort((a, b) => b.n - a.n);
-    return { days, series, ranked, countries, platforms, thisWeek: thisWeek.length, lastWeek: lastWeek.length };
+    const pains = PAINS.map((p) => ({ ...p, n: signals.filter((s) => s.pain === p.key).length, week: thisWeek.filter((s) => s.pain === p.key).length })).filter((p) => p.n).sort((a, b) => b.n - a.n);
+    return { pains, days, series, ranked, countries, platforms, thisWeek: thisWeek.length, lastWeek: lastWeek.length };
   }, [signals, range, total, t]);
 
   const leads = signals.filter((s) => (!service || s.service === service) && (!status || s.status === status)).sort((a, b) => day(b).localeCompare(day(a)));
@@ -79,6 +80,10 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
       <Chart title="Demand by service" sub={total ? "Running total of signals" : "Signals per day · tap a name to hide it"} days={r.days} series={r.series}
         extra={<div className="s-seg" role="group" aria-label="Show"><button data-active={!total} onClick={() => setTotal(false)}>Per day</button><button data-active={total} onClick={() => setTotal(true)}>Total</button></div>} />
 
+      {r.pains.length > 0 && <Card title="Problems ranked" q="What Swedish businesses say is hard, and the service that fixes it" wide>
+        <ul className="r-list">{r.pains.map((p) => <li key={p.key}><span>{p.label} <small>→ {label(p.service)}</small></span><b>{p.n} · {pct(p.n, signals.length)}%{p.week ? ` · ${p.week} this week` : ""}</b></li>)}</ul>
+      </Card>}
+
       <Card title="Services ranked" q="What is asked for most, and is it growing?" wide>
         <div className="c-scroll"><table className="r-table c-table">
           <thead><tr><th>Service</th><th>Signals</th><th>Share</th><th>7 days</th><th>Main country</th><th>Price idea</th></tr></thead>
@@ -108,7 +113,7 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
             <li key={s.id}>
               <div>
                 <a href={s.url || undefined} target="_blank" rel="noreferrer">{s.title}</a>
-                <small>{[s.company, s.city || COUNTRY_LABEL[s.country as keyof typeof COUNTRY_LABEL], label(s.service), s.budget, s.remote === "yes" ? "Remote" : s.remote === "no" ? "On site" : "", short(day(s))].filter(Boolean).join(" · ")}</small>
+                <small>{[s.company, s.city || COUNTRY_LABEL[s.country as keyof typeof COUNTRY_LABEL], s.pain ? PAINS.find((p) => p.key === s.pain)?.label : "", label(s.service), s.budget, s.remote === "yes" ? "Remote" : s.remote === "no" ? "On site" : "", short(day(s))].filter(Boolean).join(" · ")}</small>
                 <small>Source: {s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.source || "link"} ↗</a> : s.source || "–"}</small>
                 {s.notes && <details><summary>Full text</summary><p>{s.notes}</p></details>}
                 {s.contact && <small>Contact: {s.contactUrl ? <a href={s.contactUrl} target="_blank" rel="noreferrer">{s.contact}</a> : s.contact}</small>}

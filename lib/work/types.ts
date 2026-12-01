@@ -94,14 +94,32 @@ export type ServiceKey = (typeof SERVICES)[number]["key"];
 export const SERVICE_KEYS = SERVICES.map((s) => s.key) as unknown as readonly ServiceKey[];
 export const COUNTRIES = ["SE", "NO", "DK", "FI"] as const;
 export const COUNTRY_LABEL: Record<(typeof COUNTRIES)[number], string> = { SE: "Sweden", NO: "Norway", DK: "Denmark", FI: "Finland" };
-export const SIGNAL_KINDS = ["job", "post", "request"] as const;
+export const SIGNAL_KINDS = ["pain", "request", "post", "job"] as const;
+/* What a business says is hard. Each problem points at a service that fixes it. */
+export const PAINS = [
+  { key: "admin", label: "Manual admin & double entry", service: "integration" },
+  { key: "invoicing", label: "Invoicing, bookkeeping & cash flow", service: "integration" },
+  { key: "customers", label: "Getting new customers", service: "marketing" },
+  { key: "website", label: "Website not bringing business", service: "web" },
+  { key: "service", label: "Customer service & missed calls", service: "ai" },
+  { key: "booking", label: "Booking, scheduling & no-shows", service: "web" },
+  { key: "overview", label: "No overview of numbers", service: "data" },
+  { key: "systems", label: "Systems that don't talk", service: "integration" },
+  { key: "followup", label: "Sales follow-up & quotes", service: "crm" },
+  { key: "ai", label: "Unsure how to use AI", service: "ai" },
+  { key: "it", label: "IT problems & Microsoft 365", service: "it" },
+  { key: "security", label: "Security, phishing & GDPR", service: "security" },
+  { key: "time", label: "No time, owner does everything", service: "ai" },
+  { key: "other", label: "Other", service: "other" },
+] as const;
+export const PAIN_KEYS = PAINS.map((p) => p.key);
 export const CONTRACTS = ["freelance", "contract", "part-time", "project", "unknown"] as const;
 /* Lead status: what you have done with the business behind the signal. */
 export const LEAD_STATUSES = ["new", "contacted", "replied", "customer", "skip"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 export const LEAD_LABEL: Record<LeadStatus, string> = { new: "New", contacted: "Contacted", replied: "Replied", customer: "Customer", skip: "Skip" };
 export const REMOTE = ["yes", "no", "unknown"] as const;
-export type SignalInput = { title: string; company: string; country: string; city: string; service: ServiceKey; kind: string; contract: string; source: string; url: string; budget: string; remote: string; postedAt: string; contact: string; contactUrl: string; size: string; status: LeadStatus; notes: string };
+export type SignalInput = { title: string; company: string; country: string; city: string; service: ServiceKey; kind: string; contract: string; source: string; url: string; budget: string; remote: string; pain: string; postedAt: string; contact: string; contactUrl: string; size: string; status: LeadStatus; notes: string };
 export type Signal = Base & SignalInput;
 
 /* Stats: one document per day with the count of every list by status, stored as JSON. */
@@ -165,7 +183,7 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
     fields: {
       title: (v) => text(v, 200), company: (v) => text(v, 120), country: (v) => oneOf(["", ...COUNTRIES], v, ""), city: (v) => text(v, 80),
       service: (v) => oneOf(SERVICE_KEYS, v, "other"), kind: (v) => oneOf(SIGNAL_KINDS, v, "request"), contract: (v) => oneOf(CONTRACTS, v, "unknown"),
-      source: (v) => text(v, 60), url: link, budget: (v) => text(v, 40), remote: (v) => oneOf(REMOTE, v, "unknown"), postedAt: date, contact: (v) => text(v, 120), contactUrl: link, size: (v) => text(v, 40),
+      source: (v) => text(v, 60), url: link, budget: (v) => text(v, 40), remote: (v) => oneOf(REMOTE, v, "unknown"), pain: (v) => oneOf(["", ...PAIN_KEYS], v, ""), postedAt: date, contact: (v) => text(v, 120), contactUrl: link, size: (v) => text(v, 40),
       status: (v) => oneOf(LEAD_STATUSES, v, "new"), notes: (v) => text(v, 3000),
     },
   },
