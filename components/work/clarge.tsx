@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { CONTRACTS, COUNTRIES, COUNTRY_LABEL, LEAD_LABEL, LEAD_STATUSES, SERVICES, type LeadStatus, type Signal } from "@/lib/work/types";
+import { COUNTRIES, COUNTRY_LABEL, LEAD_LABEL, LEAD_STATUSES, SERVICES, type LeadStatus, type Signal } from "@/lib/work/types";
 import { Card, Chart, Donut, Kpi, PALETTE, type Series } from "./stats";
 
 /* Clarge research: what Scandinavian businesses ask for that can be sold as a fixed-price service from a laptop.
@@ -11,7 +11,7 @@ const addDays = (s: string, n: number) => { const d = at(s); d.setDate(d.getDate
 const short = (s: string) => (s ? at(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const RANGES = [["14", "14 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All"]] as const;
-const KINDS = [["", "All"], ["request", "Asking for help"], ["post", "Offering"], ["job", "Job ads"]] as const;
+const KINDS = [["", "All"], ["request", "Asking for help"], ["post", "Offering (competitors)"]] as const;
 const label = (k: string) => SERVICES.find((s) => s.key === k)?.label ?? "Other";
 const day = (s: Signal) => s.postedAt || (s.createdAt ? iso(new Date(s.createdAt)) : "");
 
@@ -43,8 +43,8 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
     };
     const series: Series[] = ranked.slice(0, 6).map((x, i) => ({ label: x.label, color: PALETTE[i], values: perDay(signals.filter((s) => s.service === x.key)) }));
     const countries = COUNTRIES.map((c, i) => ({ k: COUNTRY_LABEL[c], n: signals.filter((s) => s.country === c).length, tone: (i === 0 ? "ink" : i === 1 ? "lime" : "grey") as "ink" | "lime" | "grey" }));
-    const contracts = CONTRACTS.map((c) => ({ k: c, n: signals.filter((s) => (s.contract || "unknown") === c).length })).filter((x) => x.n);
-    return { days, series, ranked, countries, contracts, thisWeek: thisWeek.length, lastWeek: lastWeek.length };
+    const platforms = [...new Set(signals.map((s) => s.source || "Unknown"))].map((k) => ({ k, n: signals.filter((s) => (s.source || "Unknown") === k).length, remote: signals.filter((s) => (s.source || "Unknown") === k && s.remote === "yes").length })).sort((a, b) => b.n - a.n);
+    return { days, series, ranked, countries, platforms, thisWeek: thisWeek.length, lastWeek: lastWeek.length };
   }, [signals, range, total, t]);
 
   const leads = signals.filter((s) => (!service || s.service === service) && (!status || s.status === status)).sort((a, b) => day(b).localeCompare(day(a)));
@@ -95,8 +95,8 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
         <Card title="Where" q="Signals by country">
           <Donut total={signals.length} label="signals" parts={r.countries.map((c) => ({ ...c }))} />
         </Card>
-        <Card title="How they want it" q="Contract type in the signal">
-          <ul className="r-list">{r.contracts.map((c) => <li key={c.k}><span>{c.k === "unknown" ? "Not stated" : c.k[0].toUpperCase() + c.k.slice(1)}</span><b>{c.n} · {pct(c.n, signals.length)}%</b></li>)}</ul>
+        <Card title="Platforms" q="Where the signals were found">
+          <ul className="r-list">{r.platforms.map((c) => <li key={c.k}><span>{c.k}</span><b>{c.n} · {c.remote} remote</b></li>)}</ul>
         </Card>
       </div>
 
@@ -108,7 +108,9 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
             <li key={s.id}>
               <div>
                 <a href={s.url || undefined} target="_blank" rel="noreferrer">{s.title}</a>
-                <small>{[s.company, s.city || COUNTRY_LABEL[s.country as keyof typeof COUNTRY_LABEL], label(s.service), s.contract && s.contract !== "unknown" ? s.contract : "", short(day(s))].filter(Boolean).join(" · ")}</small>
+                <small>{[s.company, s.city || COUNTRY_LABEL[s.country as keyof typeof COUNTRY_LABEL], label(s.service), s.budget, s.remote === "yes" ? "Remote" : s.remote === "no" ? "On site" : "", short(day(s))].filter(Boolean).join(" · ")}</small>
+                <small>Source: {s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.source || "link"} ↗</a> : s.source || "–"}</small>
+                {s.notes && <details><summary>Full text</summary><p>{s.notes}</p></details>}
                 {s.contact && <small>Contact: {s.contactUrl ? <a href={s.contactUrl} target="_blank" rel="noreferrer">{s.contact}</a> : s.contact}</small>}
               </div>
               <select value={s.status} onChange={(e) => setLead(s, e.target.value as LeadStatus)} aria-label="Lead status">

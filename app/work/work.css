@@ -638,3 +638,4 @@ i[data-tone=ink]{background:var(--ink)}i[data-tone=lime]{background:var(--lime);
 }
 .s-filters button b{font-weight:500;font-size:11.5px;margin-left:6px;opacity:.6}
 @media(max-width:640px){.s-filters{max-width:100%;overflow-x:auto}.s-filters button{flex:none}}
+.c-leads details{font-size:12.5px;color:var(--muted)}.c-leads summary{cursor:pointer;font-size:12px}.c-leads details p{margin:6px 0 2px;white-space:pre-wrap;max-width:720px;color:var(--ink)}

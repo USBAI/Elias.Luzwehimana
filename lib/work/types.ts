@@ -100,7 +100,8 @@ export const CONTRACTS = ["freelance", "contract", "part-time", "project", "unkn
 export const LEAD_STATUSES = ["new", "contacted", "replied", "customer", "skip"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 export const LEAD_LABEL: Record<LeadStatus, string> = { new: "New", contacted: "Contacted", replied: "Replied", customer: "Customer", skip: "Skip" };
-export type SignalInput = { title: string; company: string; country: string; city: string; service: ServiceKey; kind: string; contract: string; source: string; url: string; postedAt: string; contact: string; contactUrl: string; size: string; status: LeadStatus; notes: string };
+export const REMOTE = ["yes", "no", "unknown"] as const;
+export type SignalInput = { title: string; company: string; country: string; city: string; service: ServiceKey; kind: string; contract: string; source: string; url: string; budget: string; remote: string; postedAt: string; contact: string; contactUrl: string; size: string; status: LeadStatus; notes: string };
 export type Signal = Base & SignalInput;
 
 /* Stats: one document per day with the count of every list by status, stored as JSON. */
@@ -163,8 +164,8 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
     required: ["title"],
     fields: {
       title: (v) => text(v, 200), company: (v) => text(v, 120), country: (v) => oneOf(["", ...COUNTRIES], v, ""), city: (v) => text(v, 80),
-      service: (v) => oneOf(SERVICE_KEYS, v, "other"), kind: (v) => oneOf(SIGNAL_KINDS, v, "job"), contract: (v) => oneOf(CONTRACTS, v, "unknown"),
-      source: (v) => text(v, 60), url: link, postedAt: date, contact: (v) => text(v, 120), contactUrl: link, size: (v) => text(v, 40),
+      service: (v) => oneOf(SERVICE_KEYS, v, "other"), kind: (v) => oneOf(SIGNAL_KINDS, v, "request"), contract: (v) => oneOf(CONTRACTS, v, "unknown"),
+      source: (v) => text(v, 60), url: link, budget: (v) => text(v, 40), remote: (v) => oneOf(REMOTE, v, "unknown"), postedAt: date, contact: (v) => text(v, 120), contactUrl: link, size: (v) => text(v, 40),
       status: (v) => oneOf(LEAD_STATUSES, v, "new"), notes: (v) => text(v, 3000),
     },
   },
