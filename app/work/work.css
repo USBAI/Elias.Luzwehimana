@@ -636,3 +636,5 @@ i[data-tone=ink]{background:var(--ink)}i[data-tone=lime]{background:var(--lime);
   .w-views button[data-phone-active=true]{background:var(--ink);color:var(--lime);border:0}
   .c-leads li{align-items:flex-start}
 }
+.s-filters button b{font-weight:500;font-size:11.5px;margin-left:6px;opacity:.6}
+@media(max-width:640px){.s-filters{max-width:100%;overflow-x:auto}.s-filters button{flex:none}}

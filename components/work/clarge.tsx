@@ -11,11 +11,14 @@ const addDays = (s: string, n: number) => { const d = at(s); d.setDate(d.getDate
 const short = (s: string) => (s ? at(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const RANGES = [["14", "14 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All"]] as const;
+const KINDS = [["", "All"], ["request", "Asking for help"], ["post", "Offering"], ["job", "Job ads"]] as const;
 const label = (k: string) => SERVICES.find((s) => s.key === k)?.label ?? "Other";
 const day = (s: Signal) => s.postedAt || (s.createdAt ? iso(new Date(s.createdAt)) : "");
 
 export function Clarge({ signals: initial }: { signals: Signal[] }) {
-  const [signals, setSignals] = useState(initial);
+  const [all, setAll] = useState(initial);
+  const [kind, setKind] = useState<string>("");
+  const signals = useMemo(() => (kind ? all.filter((s) => s.kind === kind) : all), [all, kind]);
   const [range, setRange] = useState("30");
   const [total, setTotal] = useState(true);
   const [service, setService] = useState("");
@@ -46,13 +49,13 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
 
   const leads = signals.filter((s) => (!service || s.service === service) && (!status || s.status === status)).sort((a, b) => day(b).localeCompare(day(a)));
   const setLead = async (s: Signal, next: LeadStatus) => {
-    setSignals((all) => all.map((x) => (x.id === s.id ? { ...x, status: next } : x)));
+    setAll((list) => list.map((x) => (x.id === s.id ? { ...x, status: next } : x)));
     await fetch(`/api/work/signals/${s.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: next }) }).catch(() => {});
   };
   const delta = r.thisWeek - r.lastWeek;
   const top = r.ranked[0];
 
-  if (!signals.length) return (
+  if (!all.length) return (
     <section className="r-wrap"><Card title="Clarge research" q="Which laptop services do Scandinavian businesses pay for?">
       <p className="r-note">No signals yet. Signals come from LinkedIn: businesses in Sweden, Norway, Denmark and Finland asking for contract, freelance or project work that can be done remotely. They show up here as they are collected.</p>
     </Card></section>
@@ -67,6 +70,9 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
         <Kpi k="Leads to contact" v={signals.filter((s) => s.status === "new").length} sub={`${signals.filter((s) => s.status === "customer").length} customers`} />
       </div>
 
+      <div className="s-filters" role="group" aria-label="Source">
+        {KINDS.map(([v, l]) => <button key={v || "all"} data-active={kind === v} onClick={() => setKind(v)}>{l}<b>{v ? all.filter((s) => s.kind === v).length : all.length}</b></button>)}
+      </div>
       <div className="s-filters" role="group" aria-label="Time range">
         {RANGES.map(([v, l]) => <button key={v} data-active={range === v} onClick={() => setRange(v)}>{l}</button>)}
       </div>
