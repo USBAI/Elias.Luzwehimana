@@ -66,7 +66,7 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
       <div className="r-kpis">
         <Kpi k="Signals" v={signals.length} sub={<><b>{r.thisWeek}</b> this week · {delta >= 0 ? "+" : ""}{delta} vs last</>} />
         <Kpi k="Top service" v={top ? top.n : 0} sub={top ? top.label : "–"} accent />
-        <Kpi k="Services seen" v={r.ranked.length} sub={`of ${SERVICES.length - 1} tracked`} />
+        <Kpi k="Services seen" v={r.ranked.length} sub={`of ${SERVICES.length} tracked`} />
         <Kpi k="Leads to contact" v={signals.filter((s) => s.status === "new").length} sub={`${signals.filter((s) => s.status === "customer").length} customers`} />
       </div>
 
