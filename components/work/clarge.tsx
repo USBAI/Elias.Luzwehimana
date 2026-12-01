@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { PAINS, LEAD_LABEL, LEAD_STATUSES, SERVICES, type LeadStatus, type Signal } from "@/lib/work/types";
+import { PAINS, LEAD_LABEL, LEAD_STATUSES, SERVICES, type LeadStatus, type Market, type Signal } from "@/lib/work/types";
 import { Card, Chart, PALETTE, type Series } from "./stats";
 
 /* Clarge research: what Swedish small and medium businesses say is hard, counted and ranked,
@@ -17,7 +17,7 @@ const pain = (k: string) => PAINS.find((p) => p.key === k);
 const day = (s: Signal) => s.postedAt || (s.createdAt ? iso(new Date(s.createdAt)) : "");
 const quote = (s: Signal) => { const t = (s.notes || s.title || "").replace(/\s+/g, " "); return t.length > 220 ? t.slice(0, 220).replace(/\s\S*$/, "") + "…" : t; };
 
-export function Clarge({ signals: initial }: { signals: Signal[] }) {
+export function Clarge({ signals: initial, market = [] }: { signals: Signal[]; market?: Market[] }) {
   const [all, setAll] = useState(initial);
   const [kind, setKind] = useState<string>("");
   const [range, setRange] = useState("30");
@@ -64,6 +64,12 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
   };
   const pick = (k: string) => { setFocus(focus === k ? "" : k); document.getElementById("cl-evidence")?.scrollIntoView({ behavior: "smooth" }); };
   const top3 = r.pains.slice(0, 3);
+  const skills = useMemo(() => {
+    const dates = [...new Set(market.map((m) => m.date))].sort();
+    const last = dates[dates.length - 1], prev = dates[dates.length - 2];
+    const at = (d: string | undefined, k: string) => Number(market.find((m) => m.date === d && m.keyword === k)?.count ?? NaN);
+    return { last, prev, days: dates.length, rows: [...new Set(market.filter((m) => m.date === last).map((m) => m.keyword))].map((k) => ({ k, n: at(last, k), d: at(last, k) - at(prev, k), area: market.find((m) => m.keyword === k)?.area ?? "other", source: market.find((m) => m.keyword === k)?.source ?? "" })).sort((a, b) => b.n - a.n) };
+  }, [market]);
   const delta = r.week - r.prev;
 
   if (!all.length) return (
@@ -88,6 +94,13 @@ export function Clarge({ signals: initial }: { signals: Signal[] }) {
           <div><span>Platforms</span><b>{r.platforms.length}</b><small>{r.platforms.map((p) => p.k).join(", ")}</small></div>
           <div data-accent><span>Most in demand</span><b className="cl-kpi-text">{r.roleGroups[0]?.label ?? "–"}</b><small>{r.roleGroups[0] ? `${r.roleGroups[0].n} assignments` : ""}</small></div>
         </div>
+        {skills.rows.length > 0 && <Card title="Demand by skill" q={`Open assignments per skill on ${skills.rows[0].source} · ${skills.days} snapshot${skills.days === 1 ? "" : "s"}, latest ${short(skills.last)}`} wide>
+          <div className="cl-skills">{skills.rows.map((x, i) => (
+            <div key={x.k} data-top={i < 3}>
+              <span>{x.k}</span><b>{x.n}</b>
+              <small>{service(x.area)}{Number.isFinite(x.d) && x.d !== 0 ? <em data-up={x.d > 0}> {x.d > 0 ? "+" : ""}{x.d}</em> : null}</small>
+            </div>))}</div>
+        </Card>}
         <Card title="Trending freelance roles" q="Open B2B assignments in the Nordics. You invoice per assignment, never employed. Tap a row for the list." wide>
           <div className="c-scroll"><table className="cl-table">
             <thead><tr><th>#</th><th>Role area</th><th>Open</th><th>Remote</th><th>7 days</th><th>Most in</th><th>Examples</th></tr></thead>

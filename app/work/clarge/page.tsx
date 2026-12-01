@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { isSignedIn } from "@/lib/work/auth";
 import { list } from "@/lib/work/store";
-import type { Signal } from "@/lib/work/types";
+import type { Market, Signal } from "@/lib/work/types";
 import { Login } from "@/components/work/login";
 import { Clarge } from "@/components/work/clarge";
 import "../work.css";
@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 
 export default async function ClargePage() {
   if (!(await isSignedIn())) return <div className="work"><Login /></div>;
-  let signals: Signal[] = [], error = "";
-  try { signals = (await list("signals")) as unknown as Signal[]; }
+  let signals: Signal[] = [], market: Market[] = [], error = "";
+  try { [signals, market] = (await Promise.all([list("signals"), list("market")])) as unknown as [Signal[], Market[]]; }
   catch (e) { console.error(e); error = "Could not reach the database."; }
   return (
     <div className="work"><main className="w-app">
@@ -23,7 +23,7 @@ export default async function ClargePage() {
           <p className="w-sub">What Swedish small and medium businesses find hard, and the software Clarge should build for it</p>
         </div>
       </header>
-      {error ? <p className="r-note">{error}</p> : <Clarge signals={signals} />}
+      {error ? <p className="r-note">{error}</p> : <Clarge signals={signals} market={market} />}
     </main></div>
   );
 }

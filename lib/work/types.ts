@@ -1,6 +1,6 @@
 /* Collections: roles to apply for, people contacted, collected emails for cold outreach, the platforms used to find roles,
    interview prep (one per role), calendar events, and one stats snapshot per day (the trendlines). */
-export const COLLECTIONS = ["jobs", "contacts", "emails", "platforms", "prep", "events", "stats", "signals"] as const;
+export const COLLECTIONS = ["jobs", "contacts", "emails", "platforms", "prep", "events", "stats", "signals", "market"] as const;
 export type Col = (typeof COLLECTIONS)[number];
 export const isCol = (v: string): v is Col => (COLLECTIONS as readonly string[]).includes(v);
 
@@ -121,6 +121,9 @@ export const LEAD_LABEL: Record<LeadStatus, string> = { new: "New", contacted: "
 export const REMOTE = ["yes", "no", "unknown"] as const;
 export type SignalInput = { title: string; company: string; country: string; city: string; service: ServiceKey; kind: string; contract: string; source: string; url: string; budget: string; remote: string; pain: string; postedAt: string; contact: string; contactUrl: string; size: string; status: LeadStatus; notes: string };
 export type Signal = Base & SignalInput;
+/* Market snapshot: how many open assignments a platform shows for a skill on a given day. One row per skill per day. */
+export type MarketInput = { date: string; source: string; keyword: string; area: string; count: string; remote: string };
+export type Market = Base & MarketInput;
 
 /* Stats: one document per day with the count of every list by status, stored as JSON. */
 export type Snapshot = { date: string; counts: string };
@@ -177,6 +180,13 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
   stats: {
     required: ["date"],
     fields: { date, counts: (v) => text(v, 4000) },
+  },
+  market: {
+    required: ["keyword"],
+    fields: {
+      date: date, source: (v) => text(v, 60), keyword: (v) => text(v, 80), area: (v) => oneOf(SERVICE_KEYS, v, "other"),
+      count: (v) => text(v, 10), remote: (v) => text(v, 10),
+    },
   },
   signals: {
     required: ["title"],
