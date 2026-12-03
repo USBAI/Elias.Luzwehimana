@@ -18,13 +18,18 @@ export function Interviews({ jobs, events, onPatch }: { jobs: Row[]; events: Row
     const own = events.filter((e) => e.jobId === j.id && e.date >= t).sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")))[0];
     if (own) return { date: own.date, time: own.start || "", what: own.title, pending: own.state === "pending" };
     const up = parseSteps(j.steps).find((s) => s.state === "next");
-    if (up?.date && up.date >= t) return { date: up.date, time: (j.nextStep.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/) || [""])[0].replace(".", ":"), what: up.name, pending: false };
+    const time = ((j.nextStep || "").match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/) || [""])[0].replace(".", ":");
+    if (up?.date && up.date >= t) return { date: up.date, time, what: up.name, pending: false };
+    /* A booked call written on the role itself (date from today on + a clock time) also counts as upcoming. */
+    if (j.nextDate && j.nextDate >= t && time) return { date: j.nextDate, time: time.padStart(5, "0"), what: j.nextStep, pending: false };
     return null;
   };
   /* In progress also shows when they owe you an answer: the follow-up date on the role. */
   const rows = list.map((j) => ({ j, steps: parseSteps(j.steps), next: nextOf(j), follow: j.nextDate && !nextOf(j) ? j.nextDate : "" }));
   const upcoming = rows.filter((r) => r.next).sort((a, b) => (a.next!.date + a.next!.time).localeCompare(b.next!.date + b.next!.time));
-  const waiting = rows.filter((r) => !r.next).sort((a, b) => doneCount(b.steps) - doneCount(a.steps));
+  /* In progress: open follow-ups (dated today or later) first, soonest first; then older or undated ones. */
+  const rank = (r: { follow: string }) => (r.follow && r.follow >= t ? 0 : r.follow ? 1 : 2);
+  const waiting = rows.filter((r) => !r.next).sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? b.follow.localeCompare(a.follow) : a.follow.localeCompare(b.follow)) || doneCount(b.steps) - doneCount(a.steps));
   const save = (j: Row, steps: Step[]) => onPatch(j, { steps: JSON.stringify(steps) });
   /* Tap a step: todo → next → done → missed → todo. Only one step is "up next" at a time. */
   const cycle = (j: Row, steps: Step[], i: number) => {
