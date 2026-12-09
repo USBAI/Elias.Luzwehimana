@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PREP_SECTIONS, type Job, type Prep as PrepDoc } from "@/lib/work/types";
+import { DECKS } from "@/lib/work/decks";
 
 const DEFAULT_CHECKLIST = ["Research the company", "Read the job ad again", "Write the two-minute pitch", "Prepare five questions to ask", "Test camera, mic and the meeting link", "Send a thank-you note after"];
 type Todo = { done: boolean; text: string };
@@ -84,6 +85,7 @@ export function Prep({ job, prep }: { job: Job; prep: PrepDoc | null }) {
             <div className="p-chips">
               {job.location && <span>{job.location}</span>}
               {job.url && <a href={job.url} target="_blank" rel="noreferrer">Job ad ↗</a>}
+              {DECKS[job.id] && <a className="p-slides" href={`/work/interview/${job.id}/slides`}>Study slides →</a>}
               {job.salary && <span>{job.salary}</span>}
             </div>
           </div>

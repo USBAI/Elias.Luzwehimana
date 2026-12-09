@@ -140,6 +140,7 @@ a.w-card-main{text-align:left}
 .p-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .p-chips>*{font-size:13px;padding:7px 13px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff24;color:#fff}
 .p-chips a:hover{background:#ffffff26}
+.p-chips a.p-slides{background:var(--lime);color:var(--ink);border-color:var(--lime);font-weight:600}
 .p-when{display:flex;flex-direction:column;gap:6px;min-width:min(100%,300px);padding:18px;border-radius:22px;background:#ffffff12;border:1px solid #ffffff26;backdrop-filter:blur(6px)}
 .p-when b{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1;color:#fff}
 .p-when[data-soon=true] b{color:var(--lime)}
