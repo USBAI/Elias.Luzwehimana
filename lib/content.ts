@@ -234,7 +234,6 @@ export const projects: Work[] = [
 export type Role = { logo?: string; mark?: string; company: string; title: string; period: string; place: string; text: string; story?: Story };
 
 export const experience: Role[] = [
-  { logo: "/logos/growmark.svg", company: "Growmark", title: "Founder", period: "Dec 2026 – Present", place: "Stockholm", text: "My own product: a sales assistant whose targeting agents find and research B2B clients for sales teams." },
   { logo: "/logos/symetri-icon.svg", company: "Symetri Europe", title: "Senior Software Engineer", period: "Aug 2026 – Nov 2026", place: "Full-time · Solna · Hybrid", text: "Owned the internal user-information system and its codebase, working with the Head of Technology and the CISO." },
   { logo: "/logos/telia-icon.png", company: "Telia", title: "Lead Software Engineer", period: "Jun 2025 – Aug 2026", place: "Full-time · Solna · On-site", text: "Led engineering on customer-facing portals and services in Broadband Data Mediation, moving them to scalable, containerised deployments." },
   { logo: "/logos/coredination-icon.svg", company: "Coredination", title: "Software Engineer", period: "Oct 2021 – May 2025", place: "Contract · Sundbyberg · On-site", text: "B2B field service SaaS on serverless AWS, React and GraphQL, including five months of backend integrations for Scania." },
