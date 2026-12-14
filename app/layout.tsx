@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://elias-luzwehimana.vercel.app"),
   title: "Elias Luzwehimana — Senior Software Engineer",
   description:
-    "Senior software engineer in Stockholm. Product and platform engineering across Telia, Coredination, Symetri and Vornify AI. Open to founding, senior and product engineering roles.",
+    "Senior software engineer in Stockholm. Product and platform engineering across Telia, Coredination, Symetri, plus Growmark, my own product. Open to founding, senior and product engineering roles.",
   openGraph: {
     title: "Elias Luzwehimana — Senior Software Engineer",
     description: "Product and platform engineer in Stockholm. Open to founding, senior and product engineering roles.",

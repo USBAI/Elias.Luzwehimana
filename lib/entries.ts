@@ -25,7 +25,7 @@ export const ENTRIES: Entry[] = [
 export const entry = (id: string) => ENTRIES.find((e) => e.id === id)!;
 
 /* Up to three suggestions: the rest of the same group first, then the strongest pieces elsewhere. */
-const FEATURED = ["work-Broadband Data Mediation", "project-Clarge", "study-Swedish Defence University", "work-User information platform", "project-Vornify AI", "work-Field Service SaaS"];
+const FEATURED = ["work-Broadband Data Mediation", "project-Growmark", "study-Swedish Defence University", "work-User information platform", "project-Clarge", "work-Field Service SaaS"];
 export function suggestionsFor(id: string): Entry[] {
   const me = entry(id);
   const same = ENTRIES.filter((e) => e.group === me.group && e.id !== id);
