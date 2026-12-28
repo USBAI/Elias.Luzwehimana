@@ -26,6 +26,25 @@ export const person = {
   coverLetter: "/cv/Elias-Luzwehimana-Cover-Letter.pdf",
 };
 
+/* The opening: a hello, then where I come from. */
+export const intro = {
+  hello: "Hi, I’m",
+  name: "Elias.",
+  text: "I’m here to share my experience, my career, my studies, and my interest in technology and innovation.",
+};
+export const origin = {
+  kicker: "My story",
+  title: ["Born in Tanzania.", "Raised in Durban, South Africa."],
+  lines: [
+    "My dad worked at Swedbank as a data engineer, and through him I got access to computer programming.",
+    "Curiosity took me from solving maths problems to solving real\u2060-\u2060world computing problems.",
+    "I find it so much fun that I do it in my free time, to find and discover joy.",
+  ],
+  welcome: "Welcome to my work.",
+  /* x and y on the map, name, note */
+  places: [[274, 431, "Tanzania", "Born"], [239, 572, "Durban", "Raised"], [127, 48, "Stockholm", "Now"]] as [number, number, string, string][],
+};
+
 export type Slide = { src: string; alt: string; position?: string; mobilePosition?: string; logos?: { src: string; name: string }[]; label: string; caption: string; story: Story };
 
 export const slides: Slide[] = [
@@ -49,39 +68,6 @@ export const slides: Slide[] = [
         "I’m looking for a senior, product or AI engineering role.",
       ],
       meta: [["Based in", "Stockholm"], ["Focus", "Product & platform engineering"], ["Open to", "Hybrid, on-site or remote"]],
-    },
-  },
-  {
-    src: "/images/scrapathon.webp",
-    alt: "Group photo of builders at the Antler × SSE Business Lab Scrapathon",
-    position: "50% 50%",
-    logos: [{ src: "/logos/antler.svg", name: "Antler" }, { src: "/logos/sse.svg", name: "SSE Business Lab" }],
-    label: "Scrapathon",
-    caption: "Antler × SSE Business Lab. 40 builders, 24 hours.",
-    story: {
-      kicker: "Builder community",
-      title: "Scrapathon",
-      body: [
-        "A 24-hour build-and-pitch event in Stockholm with 40 builders, run by Antler and SSE Business Lab with support from Anthropic, Google Cloud and Lovable.",
-      ],
-      meta: [["Format", "24-hour build"], ["Hosts", "Antler × SSE Business Lab"], ["Partners", "Anthropic, Google Cloud, Lovable"]],
-    },
-  },
-  {
-    src: "/images/dais.webp",
-    alt: "Elias in conversation at a Data & AI Stockholm community evening",
-    position: "50% 62%",
-    mobilePosition: "80% 60%",
-    logos: [{ src: "/logos/dais.png", name: "Data & AI Stockholm" }],
-    label: "Data & AI Stockholm",
-    caption: "DAIS Fest with the Stockholm data and AI community.",
-    story: {
-      kicker: "Community",
-      title: "DAIS Fest",
-      body: [
-        "An evening with the Data & AI Stockholm community: founders, researchers and engineers working with data and AI in the city.",
-      ],
-      meta: [["Community", "Data & AI Stockholm"], ["Event", "DAIS Fest"]],
     },
   },
 ];
@@ -215,24 +201,26 @@ export const projects: Work[] = [
     banner: { src: "/banners/vornify.webp", credit: "vornify.se" },
     logo: "/logos/vornify.svg",
     type: "My own product · AI app builder",
-    facts: ["AI app builder", "Prompt to web app", "Built and run by me"],
+    facts: ["AI app builder", "Claude & Groq", "Built and run by me"],
     status: "Live",
     href: "https://vornify.se",
     summary: "An AI app builder, in the same family as Lovable. Describe the web app you want, and the AI builds it for you.",
-    stack: ["Next.js", "TypeScript", "Node.js", "LLMs"],
+    stack: ["Claude API", "Groq", "React", "Node.js", "MongoDB"],
     story: {
       kicker: "Vornify · My own product",
       title: "Vornify",
       sections: [
         { title: "What the product does", items: ["You describe the web app you want in plain words", "The AI builds it: user interface, admin panel and the functions behind it", "You get a working web app without writing code"] },
+        { title: "How the AI builds it", items: ["It checks the idea first, so only something that can be built moves on", "It plans the app as structured data: the pages for users, the pages for the admin and what each one holds", "It generates every page from that plan", "You change a single element by describing the change, and the rest of the page stays as it is"] },
         { title: "What I own", items: ["Product direction", "Architecture and AI integration", "Infrastructure and operations"] },
       ],
       body: [
         "Vornify is an AI app builder, in the same family as Lovable. You describe your idea, and it generates a working web application.",
+        "The work is split into steps, each with its own instructions: check, plan, generate, edit. It runs on Claude and on open models through Groq, with React in front and Node.js and MongoDB behind.",
         "I handle product, architecture, AI integration, infrastructure and operations.",
       ],
       meta: [["Role", "Creator & engineer"], ["Status", "Live at vornify.se"]],
-      tags: ["Next.js", "TypeScript", "Node.js", "LLMs", "AI integration", "Architecture"],
+      tags: ["Claude API", "Groq", "React", "Node.js", "MongoDB", "Prompt design", "Architecture"],
       link: { label: "Visit vornify.se", href: "https://vornify.se" },
     },
   },

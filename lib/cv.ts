@@ -1,5 +1,5 @@
 import { experience } from "./content";
-import { PLACES, type Place, type VersionData } from "./record";
+import { type Place, type VersionData } from "./record";
 
 /* The CV and the cover letter, in Elias's own words. The wording is his signature: do not rewrite it.
    A company version changes only the technologies: the line under each job and project, and the Core skills. */
@@ -38,7 +38,7 @@ const TECH: Record<Shown, string[]> = {
   telia: ["React", "Node.js", "Kafka", "Elasticsearch", "Kubernetes"],
   coredination: ["AWS", "React", "GraphQL", "Python", "PostgreSQL"],
   growmark: ["AI agents", "Claude Code", "Next.js", "TypeScript", "MongoDB"],
-  vornify: [...PLACES.vornify.tech],
+  vornify: ["Claude API", "Groq", "React", "Node.js", "MongoDB"],
 };
 const CORE = ["Artificial Intelligence", "Python", "Software Architecture", "Technical Leadership", "AWS"];
 

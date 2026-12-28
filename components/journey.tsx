@@ -1,6 +1,6 @@
 "use client";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { about, ai, education, method, nextRoles, nextTeam, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
+import { Fragment, memo, useCallback, useEffect, useRef, useState } from "react";
+import { about, ai, education, intro, method, nextRoles, nextTeam, origin, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
 import { track } from "./clarity";
 import { useContent } from "./content-provider";
 import { useStory } from "./story";
@@ -9,9 +9,10 @@ import { SafeImg } from "./safe-img";
 
 
 const STACK_PAGES = [stack.slice(0, 3), stack.slice(3)];
-type ChapterId = "hero" | "experience" | "work" | "education" | "projects" | "stack" | "ai" | "method" | "about" | "next" | "contact";
+type ChapterId = "hero" | "story" | "experience" | "work" | "education" | "projects" | "stack" | "ai" | "method" | "about" | "next" | "contact";
 const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "hero", label: "Start", count: 1 },
+  { id: "story", label: "My story", count: 1 },
   { id: "experience", label: "Experience", count: 1 },
   { id: "work", label: "Work", count: work.length },
   { id: "education", label: "Studies", count: education.length },
@@ -96,63 +97,54 @@ function PillBar({ tone, showMenu, current, onJump }: { tone: "dark" | "light"; 
 
 /* ---------- Hero ---------- */
 
+/* A line that arrives word by word. Without motion the words are simply there. */
+function Words({ text, from = 0, gap = 0.07 }: { text: string; from?: number; gap?: number }) {
+  return <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="word" style={{ animationDelay: `${(from + i * gap).toFixed(2)}s` }}>{w}</span></Fragment>)}</>;
+}
+
 const Hero = memo(function Hero({ active, onStart }: { active: boolean; onStart: () => void }) {
-  const [index, setIndex] = useState(0);
-  const { open, isOpen } = useStory();
-  const startX = useRef<number | null>(null);
-  const count = slides.length;
-  const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
-  const [hold, setHold] = useState(false);
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => { setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
-  useEffect(() => { if (!isOpen) setHold(false); }, [isOpen, active]);
-  useEffect(() => {
-    if (!active || isOpen || hold || reduce) return;
-    const id = setTimeout(() => go(index + 1), 6000);
-    return () => clearTimeout(id);
-  }, [index, active, isOpen, hold, reduce, go]);
-
-  const slide = slides[index];
-
+  const { open } = useStory();
+  const [photo] = slides;
   return (
-    <div className="hero" data-active={active}
-      onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}
-      onFocusCapture={() => setHold(true)} onBlurCapture={() => setHold(false)}
-      onPointerDown={(e) => { startX.current = e.clientX; }}
-      onPointerUp={(e) => {
-        if (startX.current === null) return;
-        const dx = e.clientX - startX.current; startX.current = null;
-        if (Math.abs(dx) > 45) go(index + (dx < 0 ? 1 : -1));
-      }}>
-      <div className="hero-strip" style={{ transform: `translateX(-${index * 100}%)` }}>
-        {slides.map((s, i) => (
-          <div className="hero-frame" key={s.src} data-active={i === index} aria-hidden={i !== index}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <SafeImg src={s.src} alt={s.alt} draggable={false} style={{ "--pos": s.position ?? "50% 50%", "--pos-m": s.mobilePosition ?? s.position ?? "50% 50%" } as React.CSSProperties} fetchPriority={i === 0 ? "high" : "low"} />
-          </div>
-        ))}
+    <div className="hero" data-active={active}>
+      <div className="hero-frame">
+        <SafeImg src={photo.src} alt={photo.alt} draggable={false} style={{ "--pos": photo.position, "--pos-m": photo.mobilePosition } as React.CSSProperties} fetchPriority="high" />
       </div>
       <div className="hero-shade" aria-hidden />
-
       <div className="hero-copy">
-        <h1 className="hero-name">Elias <em>Luzwehimana</em></h1>
-        <p className="hero-line">Senior engineer · AI &amp; product · Stockholm</p>
-        <div className="hero-caption" key={slide.label}>
-          <span>{pad(index + 1)} / {pad(count)}</span>
-          <b>{slide.label}</b>
-          <button onClick={() => open(`moment-${slide.label}`)}>Read more <i aria-hidden>→</i></button>
-        </div>
+        <h1 className="hero-name"><Words text={intro.hello} from={0.3} gap={0.16} /> <em><Words text={intro.name} from={0.75} /></em></h1>
+        <p className="hero-hello"><Words text={intro.text} from={1.2} gap={0.055} /></p>
+        <p className="hero-line">Elias Luzwehimana · Senior engineer · AI &amp; product · Stockholm</p>
+        <div className="hero-caption"><button onClick={() => open(`moment-${photo.label}`)}>What I’m looking for <i aria-hidden>→</i></button></div>
       </div>
-
-      <div className="hero-dots">
-        {slides.map((s, i) => (
-          <button key={s.src} aria-label={`Show ${s.label}`} data-active={i === index} onClick={() => go(i)}>
-            <i style={{ animationDuration: hold || reduce ? "0s" : "6s" }} key={i === index ? `a${index}` : "x"} />
-          </button>
-        ))}
-      </div>
-      <button className="hero-start" onClick={onStart}>See my experience <span aria-hidden>↓</span></button>
+      <button className="hero-start" onClick={onStart}>My story <span aria-hidden>↓</span></button>
     </div>
+  );
+});
+
+/* Where I come from: three places at their true positions, and the way between them. */
+const StoryChapter = memo(function StoryChapter() {
+  return (
+    <article className="item item-page item-story">
+      <div className="item-main">
+        <p className="next-kicker"><b>{origin.kicker}</b></p>
+        <h2>{origin.title.map((l, i) => <span className="story-line" key={l}><Words text={l} from={0.35 + i * 0.4} gap={0.1} /></span>)}</h2>
+        {origin.lines.map((l, i) => <p className="story-text" key={l} style={{ animationDelay: `${1.3 + i * 0.45}s` }}>{l}</p>)}
+        <p className="story-welcome" style={{ animationDelay: "2.8s" }}>{origin.welcome}</p>
+        <ul className="story-route" style={{ animationDelay: "3s" }}>{origin.places.map(([, , name]) => <li key={name}>{name}</li>)}</ul>
+      </div>
+      <svg className="story-map" viewBox="0 0 420 620" aria-hidden>
+        <path className="equator" d="M20 395H400" /><text className="map-small" x="20" y="386">Equator</text>
+        <path className="way" pathLength={1} d="M274 431C300 480 290 535 239 572" style={{ animationDelay: ".9s" }} />
+        <path className="way way-long" pathLength={1} d="M239 572C60 470 20 190 127 48" style={{ animationDelay: "1.7s" }} />
+        {origin.places.map(([x, y, name, note], i) => (
+          <g key={name} className="map-place" style={{ animationDelay: `${[0.6, 1.6, 3.2][i]}s` }}>
+            <circle className="halo" cx={x} cy={y} r="13" /><circle cx={x} cy={y} r="5" />
+            <text x={x + 24} y={y - 2}>{name}</text><text className="map-small" x={x + 24} y={y + 17}>{note}</text>
+          </g>
+        ))}
+      </svg>
+    </article>
   );
 });
 
@@ -481,7 +473,7 @@ export function Journey() {
       if (blocked.current || touchTurned) return;
       const y = e.touches[0].clientY, dy = touchY - y;
       touchY = y;
-      // A sideways swipe (the skills cards, the hero photos) never turns the page.
+      // A sideways swipe (the skills cards) never turns the page.
       const x = e.touches[0].clientX; sideways += Math.abs(touchX - x); touchX = x;
       if (!dy || sideways > Math.abs(touchSum + dy) * 1.2 + 10) return;
       // Long pages scroll natively. A swipe that scrolled a page never also turns it: the next one does.
@@ -518,7 +510,7 @@ export function Journey() {
     if (el) el.scrollTop = forward ? 0 : el.scrollHeight;
   }, [step]);
 
-  const startWork = useCallback(() => { stepRef.current = 1; setStep(1); }, []);
+  const startStory = useCallback(() => { stepRef.current = 1; setStep(1); }, []);
 
   const itemIndex = (i: number) => (i === ci ? k : i < ci ? CHAPTERS[i].count - 1 : 0);
 
@@ -527,7 +519,8 @@ export function Journey() {
       {CHAPTERS.map((c, i) => (
         <section key={c.id} className={`chapter chapter-${c.id}`} data-state={state(i, ci)} data-near={Math.abs(i - ci) <= 1} aria-hidden={i !== ci} inert={i !== ci || isOpen} aria-label={c.label}>
           {c.id !== "hero" && c.id !== "contact" && <div className="splash" aria-hidden><i /><i /><i /></div>}
-          {c.id === "hero" && <Hero active={ci === 0} onStart={startWork} />}
+          {c.id === "hero" && <Hero active={ci === 0} onStart={startStory} />}
+          {c.id === "story" && <StoryChapter />}
           {c.id === "work" && <WorkChapter k={itemIndex(i)} d={0} items={content.work} prefix="work" />}
           {c.id === "projects" && <WorkChapter k={itemIndex(i)} d={0} items={content.projects} prefix="project" />}
           {c.id === "education" && <EducationChapter k={itemIndex(i)} d={0} />}
