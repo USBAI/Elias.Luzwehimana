@@ -48,7 +48,8 @@ export type VersionData = {
   headline?: string; summary?: string;
   places?: Partial<Record<Place, Edit>>;
   projectOrder?: string[];
-  /* CV skills, most relevant first. "learning" is shown under its own label and never mixed with the rest. */
+  /* CV skills, most relevant first. A few that fit the ad, at most twelve: a long list reads as a warning sign.
+     "learning" is shown under its own label and never mixed with the rest. */
   skills?: string[]; learning?: string[];
 };
 
@@ -61,14 +62,14 @@ export function checkVersion(data: unknown): string[] {
   if (!data || typeof data !== "object" || Array.isArray(data)) return ["The version must be an object."];
   const d = data as VersionData, errors: string[] = [];
   for (const k of Object.keys(d)) if (!KEYS.includes(k)) errors.push(`"${k}" cannot be changed in a version.`);
-  if (!isText(d.headline, 80) || !isText(d.summary, 400) || !isList(d.skills, 24, 40) || !isList(d.learning, 8, 40) || !isList(d.projectOrder, 2, 20)) return [...errors, "A field has the wrong shape or is too long."];
+  if (!isText(d.headline, 80) || !isText(d.summary, 400) || !isList(d.skills, 12, 40) || !isList(d.learning, 8, 40) || !isList(d.projectOrder, 2, 20)) return [...errors, "A field has the wrong shape or is too long."];
   if (d.places !== undefined && (!d.places || typeof d.places !== "object" || Array.isArray(d.places))) return [...errors, "\"places\" must be an object."];
 
   const real: string[] = [...new Set([...Object.values(PLACES).flatMap((p) => [...p.tech] as string[]), ...KNOWN])];
   for (const [key, edit] of Object.entries(d.places ?? {})) {
     if (!Object.hasOwn(PLACES, key)) { errors.push(`"${key}" is not a job, project or study in the record.`); continue; }
     const place = PLACES[key as Place], allowed: readonly string[] = place.tech, numbers: readonly string[] = place.numbers;
-    if (!edit || typeof edit !== "object" || !isText(edit.summary, 320) || !isList(edit.bullets, 5, 240) || !isList(edit.tech, 12, 40)) { errors.push(`${place.name}: wrong shape or too long.`); continue; }
+    if (!edit || typeof edit !== "object" || !isText(edit.summary, 320) || !isList(edit.bullets, 5, 240) || !isList(edit.tech, 6, 40)) { errors.push(`${place.name}: wrong shape or too long.`); continue; }
     for (const k of Object.keys(edit)) if (!["summary", "bullets", "tech"].includes(k)) errors.push(`${place.name}: "${k}" cannot be changed.`);
     for (const t of edit.tech ?? []) if (!covers(allowed, t)) errors.push(`${place.name}: ${t} is not in the record.`);
     const text = [edit.summary ?? "", ...(edit.bullets ?? [])].join("\n");

@@ -1,6 +1,7 @@
 "use client";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { about, ai, education, method, nextRoles, nextTeam, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
+import { track } from "./clarity";
 import { useContent } from "./content-provider";
 import { useStory } from "./story";
 import { Logo } from "./logo";
@@ -414,7 +415,7 @@ const ContactChapter = memo(function ContactChapter() {
           <a href={person.phoneHref}>{person.phone}</a>
         </div>
       </div>
-      <p className="footnote">© {new Date().getFullYear()} Elias Luzwehimana · Stockholm</p>
+      <p className="footnote">© {new Date().getFullYear()} Elias Luzwehimana · Stockholm · Visits are measured with Microsoft Clarity, without cookies</p>
     </article>
   );
 });
@@ -431,6 +432,9 @@ export function Journey() {
 
   const { ci, k } = STEPS[step];
   const chapter = CHAPTERS[ci];
+
+  /* Which chapters are read. The first one is not an event: everyone starts there. */
+  useEffect(() => { if (chapter.id !== "hero") track(`read-${chapter.id}`); }, [chapter.id]);
 
   const move = useCallback((d: number) => {
     setStep((s) => Math.min(STEPS.length - 1, Math.max(0, s + d)));

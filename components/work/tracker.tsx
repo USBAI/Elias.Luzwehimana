@@ -8,6 +8,7 @@ import {
 import { Calendar, type CalItem } from "./calendar";
 import { Stats } from "./stats";
 import { Interviews } from "./interviews";
+import { NO_TRACK } from "../clarity";
 import { Versions } from "./versions";
 
 type Item = { id: string; updatedAt: string; status: string; nextDate?: string } & Record<string, string>;
@@ -87,6 +88,7 @@ type Panel = "lists" | "interviews" | "calendar" | "stats" | "versions";
 
 export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: EmailLead[]; platforms: Platform[]; events: CalEvent[]; stats: Snapshot[]; versions: Version[]; loadError: string }) {
   const router = useRouter();
+  useEffect(() => { try { localStorage.setItem(NO_TRACK, "1"); } catch {} }, []);
   const [data, setData] = useState<Record<View, Item[]>>({ jobs: props.jobs as unknown as Item[], contacts: props.contacts as unknown as Item[], emails: props.emails as unknown as Item[], platforms: props.platforms as unknown as Item[] });
   const [view, setView] = useState<View>("jobs");
   const [panel, setPanel] = useState<Panel>("lists");

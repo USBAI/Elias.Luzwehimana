@@ -1,3 +1,4 @@
+import { ClarityTag } from "@/components/clarity";
 import { InlineScript } from "@/components/inline-script";
 import { Journey } from "@/components/journey";
 import { StoryProvider } from "@/components/story";
@@ -13,6 +14,7 @@ export default function Home() {
       <StoryProvider>
         <main>
           <Journey />
+          <ClarityTag version="main" />
         </main>
       </StoryProvider>
     </>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ClarityTag } from "@/components/clarity";
 import { ContentProvider, Forget } from "@/components/content-provider";
 import { Journey } from "@/components/journey";
 import { StoryProvider } from "@/components/story";
@@ -21,6 +22,7 @@ export default async function VersionPage({ params }: { params: Promise<{ id: st
       <StoryProvider>
         <main>
           <Journey />
+          {open && v.remember && <ClarityTag version={id} />}
         </main>
       </StoryProvider>
     </ContentProvider>

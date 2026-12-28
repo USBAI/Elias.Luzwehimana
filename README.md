@@ -16,6 +16,7 @@ npm run build && npm start
 - `lib/record.ts`: the master record. Which technologies were used where, and the check every company version must pass.
 - `app/[id]`: the portfolio, CV and cover letter for one company. The edits live in the `versions` list of /work.
 - `scripts/pdf.mjs`: saves a version's CV and cover letter as PDF (`node scripts/pdf.mjs <id>`, or `general`).
+- `components/clarity.tsx`: Microsoft Clarity on the main portfolio and on ready versions, without cookies. Never on `/work`, on localhost, or in a browser that has opened `/work`.
 - `components/journey.tsx`: the guided path: hero, chapters, scroll-linked transitions, menu and pager
 - `components/story.tsx`: the "Read more" room
 - `components/logo.tsx`: logo tile with monogram fallback

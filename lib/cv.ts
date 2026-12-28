@@ -1,5 +1,5 @@
 import { education, experience } from "./content";
-import { PLACES, techIn, type Edit, type Place, type VersionData } from "./record";
+import { PLACES, type Edit, type Place, type VersionData } from "./record";
 
 /* The CV and the cover letter. The CV reads the same edits as the portfolio, so the two always match. */
 export const SITE = "https://elias-luzwehimana.vercel.app";
@@ -26,22 +26,25 @@ const BULLETS: Record<Place, string[]> = {
   kth: ["Studied alongside engineering work."],
   fhs: ["Foundational training from Försvarshögskolan and MSB, to work with highly sensitive data at Telia."],
 };
-const SKILLS = ["Python", "TypeScript", "JavaScript", "C#", "Java", "React", "Next.js", "Node.js", "Django", "FastAPI", ".NET", "GraphQL", "REST APIs", "AI agents", "LLMs", "PostgreSQL", "MongoDB", "Kafka", "Elasticsearch", "AWS", "Docker", "Kubernetes", "Terraform", "CI/CD"];
+/* Where the first five in the record would be a one-sided pick. */
+const TECH: Partial<Record<Place, string[]>> = {
+  telia: ["React", "Node.js", "Kafka", "Elasticsearch", "Kubernetes"],
+  coredination: ["AWS", "React", "GraphQL", "Python", "PostgreSQL"],
+};
+const SKILLS = ["TypeScript", "Python", "C# / .NET", "React", "Next.js", "Node.js", "PostgreSQL", "Kafka", "AWS", "Docker", "Kubernetes", "AI agents"];
 
 export type CvItem = { key: string; title: string; where: string; period: string; place?: string; bullets: string[]; tech: string[]; href?: string };
 export type Cv = { headline: string; summary: string; jobs: CvItem[]; projects: CvItem[]; studies: CvItem[]; skills: string[]; learning: string[]; link: string };
 
 export function buildCv(d: VersionData = {}, slug = ""): Cv {
   const e = (k: Place): Edit => d.places?.[k] ?? {};
-  const base = (k: Place) => ({ key: k, bullets: e(k).bullets ?? BULLETS[k], tech: e(k).tech ?? [...PLACES[k].tech].slice(0, 9) });
+  const base = (k: Place) => ({ key: k, bullets: e(k).bullets ?? BULLETS[k], tech: e(k).tech ?? TECH[k] ?? [...PLACES[k].tech].slice(0, 5) });
   const order = d.projectOrder?.length ? d.projectOrder : ["growmark", "vornify"];
   const projects: CvItem[] = [
     { ...base("growmark"), title: "Growmark", where: "My own product", period: "Live", href: "https://growmark.se" },
     { ...base("vornify"), title: "Vornify", where: "My own product", period: "Live", href: "https://vornify.se" },
   ];
   const study = (k: "kth" | "fhs") => education.find((s) => s.key === k)!;
-  // The version's own skills first, then the rest of the general list.
-  const first = d.skills ?? [], seen = new Set(first.flatMap((s) => [s, ...techIn(s)]).map((s) => s.toLowerCase()));
   return {
     headline: d.headline ?? "Senior & Product Engineer · AI",
     summary: d.summary ?? "I build products end to end and own the outcome. 5+ years shipping production software in telecom, construction tech and B2B SaaS.",
@@ -51,7 +54,7 @@ export function buildCv(d: VersionData = {}, slug = ""): Cv {
       { ...base("kth"), title: study("kth").school, where: "Computer Science, AI & ML focus", period: study("kth").period, tech: [] },
       { ...base("fhs"), title: study("fhs").school, where: "Security protection training", period: "Jun 2025", tech: [] },
     ],
-    skills: [...first, ...SKILLS.filter((s) => !seen.has(s.toLowerCase()))].slice(0, 24),
+    skills: d.skills?.length ? d.skills : SKILLS,
     learning: d.learning ?? [],
     link: slug ? `${SITE}/${slug}` : SITE,
   };
