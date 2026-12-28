@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from "react";
 import { about, ai, education, intro, method, nextRoles, nextTeam, origin, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
+import { Album } from "./album";
 import { track } from "./clarity";
 import { useContent } from "./content-provider";
 import { useStory } from "./story";
@@ -9,10 +10,11 @@ import { SafeImg } from "./safe-img";
 
 
 const STACK_PAGES = [stack.slice(0, 3), stack.slice(3)];
-type ChapterId = "hero" | "story" | "experience" | "work" | "education" | "projects" | "stack" | "ai" | "method" | "about" | "next" | "contact";
+type ChapterId = "hero" | "story" | "photos" | "experience" | "work" | "education" | "projects" | "stack" | "ai" | "method" | "about" | "next" | "contact";
 const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "hero", label: "Start", count: 1 },
   { id: "story", label: "My story", count: 1 },
+  { id: "photos", label: "Moments", count: 1 },
   { id: "experience", label: "Experience", count: 1 },
   { id: "work", label: "Work", count: work.length },
   { id: "education", label: "Studies", count: education.length },
@@ -521,6 +523,7 @@ export function Journey() {
           {c.id !== "hero" && c.id !== "contact" && <div className="splash" aria-hidden><i /><i /><i /></div>}
           {c.id === "hero" && <Hero active={ci === 0} onStart={startStory} />}
           {c.id === "story" && <StoryChapter />}
+          {c.id === "photos" && <Album active={i === ci} near={Math.abs(i - ci) <= 1} />}
           {c.id === "work" && <WorkChapter k={itemIndex(i)} d={0} items={content.work} prefix="work" />}
           {c.id === "projects" && <WorkChapter k={itemIndex(i)} d={0} items={content.projects} prefix="project" />}
           {c.id === "education" && <EducationChapter k={itemIndex(i)} d={0} />}
