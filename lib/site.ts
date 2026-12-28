@@ -21,10 +21,9 @@ const editWork = (w: Work, e?: Edit): Work => {
 const editStudy = (s: Education, e?: Edit): Education => (e ? { ...s, text: e.summary ?? s.text, story: { ...s.story, tags: e.tech ?? s.story.tags, sections: e.bullets?.length ? [{ title: s.story.sections?.[0]?.title ?? "Focus", items: e.bullets }, ...(s.story.sections ?? []).slice(1)] : s.story.sections } } : s);
 
 export function buildSite(d: VersionData = {}, slug = ""): Site {
-  const order = d.projectOrder ?? [], at = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
   const lists = {
     work: work.map((w) => editWork(w, editOf(d, w.key))),
-    projects: projects.map((w) => editWork(w, editOf(d, w.key))).sort((a, b) => at(a.key) - at(b.key)),
+    projects: projects.map((w) => editWork(w, editOf(d, w.key))),
     education: education.map((s) => editStudy(s, editOf(d, s.key))),
   };
   return {

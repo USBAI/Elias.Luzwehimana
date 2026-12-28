@@ -20,7 +20,7 @@ export const person = {
   linkedin: "https://www.linkedin.com/in/elias-luzwehimana-191a66233/",
   github: "https://github.com/USBAI",
   summary:
-    "I build and run production software. Most recently platform APIs at Symetri and data mediation at Telia, alongside Growmark and Vornify, my own products.",
+    "I build AI products and run them in production. Growmark works through AI research agents, Vornify is an AI app builder, and before that I built platform APIs at Symetri and data mediation at Telia.",
   availability: "Open to new roles",
   cv: "/cv/Elias-Luzwehimana-CV.pdf",
   coverLetter: "/cv/Elias-Luzwehimana-Cover-Letter.pdf",
@@ -189,22 +189,23 @@ export const projects: Work[] = [
     href: "https://growmark.se",
     featured: true,
     summary: "A sales assistant for B2B teams. Targeting agents find companies that match what you sell and research each one, so sellers know who to call next.",
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB"],
+    stack: ["AI agents", "Claude Code", "Next.js", "TypeScript", "MongoDB"],
     story: {
       kicker: "Growmark · My own product",
       title: "Growmark",
       sections: [
         { title: "The problem", items: ["Sales teams spend most of the week finding companies and reading up on them", "That leaves little time for talking to customers", "When a deal is lost, nobody records why, so the team never learns"] },
         { title: "What the product does", items: ["Targeting agents: a standing brief of who to find, where, who decides and what makes them ready to buy", "Every client arrives researched: why it fits, the evidence, how sure the research is, and the person to reach", "A client board from first contact to won or lost, with a required reason", "Dashboards for what the agents found and what the team did with it"] },
-        { title: "What I built", items: ["Public site in five languages: English, Swedish, Norwegian, Danish and Finnish", "The customer app: board, client pages, calendar, dashboard and a company admin console", "Growmark's own back office: onboarding, plans, demo bookings and an API console", "A keyed API that delivers researched clients to a customer's board", "Three MongoDB databases behind one server-side data layer, with signed sessions and rate limiting"] },
+        { title: "The agent engine", items: ["An API made for AI agents: Claude Code reads its work list, the target and the customer's profile from it, and delivers the research back", "A written research method the agent reads at the start of every run, so every company is judged the same way", "Evidence or nothing: a reason without a source is sent back with the place it is missing", "Two scores that are never mixed: how well a company fits, and how sure the research is that it is ready to buy", "What sellers mark as good, bad, won or lost goes into the next run"] },
+        { title: "What I built around it", items: ["Public site in five languages: English, Swedish, Norwegian, Danish and Finnish", "The customer app: board, client pages, calendar, dashboard and a company admin console", "Growmark's own back office: onboarding, plans, demo bookings and an API console", "A keyed API that delivers researched clients to a customer's board", "Three MongoDB databases behind one server-side data layer, with signed sessions and rate limiting"] },
       ],
       body: [
         "Growmark is a sales assistant for companies that sell to other companies. A sales team describes its target once, as a targeting agent. Growmark finds the companies that match and researches each one, and the result lands on the team's board.",
         "The people do the selling. Growmark never sends an email or makes a call. It does the finding and the reading, and shows its sources, so a seller can open a client page and start the conversation informed.",
-        "I own all of it: the product idea, the design system, the public site, the app, the data layer and the operations. It is built with Next.js, React, TypeScript, Tailwind CSS and MongoDB, and runs on Vercel.",
+        "I own all of it: the product idea, the design system, the public site, the app, the data layer and the operations. The research runs on Claude Code through my own agent API. The rest is built with Next.js, React, TypeScript, Tailwind CSS and MongoDB, and runs on Vercel.",
       ],
       meta: [["Role", "Creator & engineer"], ["Since", "Dec 2026"], ["Plans", "From 950 kr a month"], ["Status", "Live"]],
-      tags: ["Product", "Design system", "Next.js", "TypeScript", "MongoDB", "API design", "AI research"],
+      tags: ["AI agents", "Claude Code", "API design", "Next.js", "TypeScript", "MongoDB", "Product"],
       link: { label: "Visit Growmark", href: "https://growmark.se" },
     },
   },
@@ -247,12 +248,12 @@ export const experience: Role[] = [
 
 export type Level = "Advanced" | "Intermediate";
 export const stack: [string, [string, Level][]][] = [
+  ["AI & soft skills", [["AI/ML integration", "Advanced"], ["Prompt engineering", "Advanced"], ["TensorFlow / OpenAI APIs", "Advanced"], ["Team leadership", "Advanced"], ["Agile / Scrum", "Advanced"], ["System architecture", "Advanced"], ["Client relations", "Advanced"]]],
   ["Frontend", [["React.js & Next.js", "Advanced"], ["TypeScript / JavaScript", "Advanced"], ["Tailwind CSS", "Advanced"], ["HTML5 & CSS3", "Advanced"], ["Responsive design", "Advanced"], ["Figma (UI/UX)", "Advanced"]]],
   ["Backend", [["Node.js / Express.js", "Advanced"], ["Python / Django / FastAPI", "Advanced"], ["GraphQL", "Advanced"], ["REST API design", "Advanced"], ["C# / .NET Core", "Advanced"], ["Java / Spring Boot", "Intermediate"], ["Apache Kafka", "Intermediate"]]],
-  ["Cloud & data", [["AWS (Lambda, S3, RDS, EC2)", "Intermediate"], ["PostgreSQL / MongoDB", "Advanced"], ["Elasticsearch / OpenSearch", "Intermediate"], ["Firebase", "Advanced"], ["Grafana", "Advanced"], ["TensorFlow / OpenAI APIs", "Advanced"]]],
+  ["Cloud & data", [["AWS (Lambda, S3, RDS, EC2)", "Intermediate"], ["PostgreSQL / MongoDB", "Advanced"], ["Elasticsearch / OpenSearch", "Intermediate"], ["Firebase", "Advanced"], ["Grafana", "Advanced"]]],
   ["DevOps", [["Docker & Kubernetes", "Advanced"], ["CI/CD pipelines", "Advanced"], ["Git & GitHub", "Advanced"], ["JFrog", "Advanced"], ["SSH & PowerShell", "Advanced"]]],
   ["Infrastructure as code", [["Terraform", "Intermediate"], ["AWS CloudFormation", "Intermediate"], ["Cloud resource provisioning", "Intermediate"], ["State management", "Advanced"]]],
-  ["AI & soft skills", [["AI/ML integration", "Advanced"], ["Prompt engineering", "Advanced"], ["Team leadership", "Advanced"], ["Agile / Scrum", "Advanced"], ["System architecture", "Advanced"], ["Client relations", "Advanced"]]],
 ];
 
 /* AI: how I use it, and why I can be trusted with it. */

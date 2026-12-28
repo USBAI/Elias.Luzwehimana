@@ -1,11 +1,11 @@
-import { education, experience } from "./content";
-import { PLACES, type Edit, type Place, type VersionData } from "./record";
+import { experience } from "./content";
+import { PLACES, type Place, type VersionData } from "./record";
 
-/* The CV and the cover letter. The CV reads the same edits as the portfolio, so the two always match. */
+/* The CV and the cover letter, in Elias's own words. The wording is his signature: do not rewrite it.
+   A company version changes only the technologies: the line under each job and project, and the Core skills. */
 export const SITE = "https://elias-luzwehimana.vercel.app";
 
-/* The general bullet points. A version can replace them, within the record. */
-const BULLETS: Record<Place, string[]> = {
+const BULLETS = {
   symetri: [
     "Owned the internal user-information system and its codebase, with the Head of Technology and the CISO.",
     "Built its Web APIs and backend services in C# and .NET, with security and access as part of the design.",
@@ -21,53 +21,57 @@ const BULLETS: Record<Place, string[]> = {
     "Delivered backend integrations for Scania over five months, in Python, Django and PostgreSQL.",
     "Worked across the whole product: serverless AWS, GraphQL APIs and React.",
   ],
-  growmark: ["A sales assistant with AI research agents that find matching companies and show their sources. I design, build and run it."],
-  vornify: ["An AI app builder, in the same family as Lovable: describe an idea and get a working web app."],
-  kth: ["Studied alongside engineering work."],
-  fhs: ["Foundational training from Försvarshögskolan and MSB, to work with highly sensitive data at Telia."],
-};
-/* Where the first five in the record would be a one-sided pick. */
-const TECH: Partial<Record<Place, string[]>> = {
+  growmark: [
+    "A sales assistant where AI agents find companies that match, research each one and show their sources.",
+    "Built the engine: an API the agents work through, a written research method, and checks that send back any claim without a source.",
+  ],
+  vornify: ["An AI app builder, live at vornify.se. Its foundation is a backend platform I built from zero, used by 50+ customers."],
+} satisfies Partial<Record<Place, string[]>>;
+type Shown = keyof typeof BULLETS;
+
+/* The main CV's technologies. */
+const TECH: Record<Shown, string[]> = {
+  symetri: ["C#", ".NET", "ASP.NET Core", "Entity Framework", "REST APIs"],
   telia: ["React", "Node.js", "Kafka", "Elasticsearch", "Kubernetes"],
   coredination: ["AWS", "React", "GraphQL", "Python", "PostgreSQL"],
+  growmark: ["AI agents", "Claude Code", "Next.js", "TypeScript", "MongoDB"],
+  vornify: [...PLACES.vornify.tech],
 };
-const SKILLS = ["TypeScript", "Python", "C# / .NET", "React", "Next.js", "Node.js", "PostgreSQL", "Kafka", "AWS", "Docker", "Kubernetes", "AI agents"];
+const CORE = ["Artificial Intelligence", "Python", "Software Architecture", "Technical Leadership", "AWS"];
 
-export type CvItem = { key: string; title: string; where: string; period: string; place?: string; bullets: string[]; tech: string[]; href?: string };
-export type Cv = { headline: string; summary: string; jobs: CvItem[]; projects: CvItem[]; studies: CvItem[]; skills: string[]; learning: string[]; link: string };
+export type CvItem = { key: string; title: string; where: string; place?: string; period: string; bullets: string[]; tech: string[]; href?: string };
+export type Cv = { jobs: CvItem[]; projects: CvItem[]; skills: [string, string[]][]; link: string };
 
 export function buildCv(d: VersionData = {}, slug = ""): Cv {
-  const e = (k: Place): Edit => d.places?.[k] ?? {};
-  const base = (k: Place) => ({ key: k, bullets: e(k).bullets ?? BULLETS[k], tech: e(k).tech ?? TECH[k] ?? [...PLACES[k].tech].slice(0, 5) });
-  const order = d.projectOrder?.length ? d.projectOrder : ["growmark", "vornify"];
-  const projects: CvItem[] = [
-    { ...base("growmark"), title: "Growmark", where: "My own product", period: "Live", href: "https://growmark.se" },
-    { ...base("vornify"), title: "Vornify", where: "My own product", period: "Live", href: "https://vornify.se" },
-  ];
-  const study = (k: "kth" | "fhs") => education.find((s) => s.key === k)!;
+  const base = (k: Shown) => ({ key: k, bullets: BULLETS[k], tech: d.places?.[k]?.tech ?? TECH[k] });
   return {
-    headline: d.headline ?? "Senior & Product Engineer · AI",
-    summary: d.summary ?? "I build products end to end and own the outcome. 5+ years shipping production software in telecom, construction tech and B2B SaaS.",
-    jobs: experience.map((r) => ({ ...base(r.key as Place), title: r.title, where: r.company, period: r.period, place: r.place.split(" · ").slice(1).join(" · ") })),
-    projects: projects.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)),
-    studies: [
-      { ...base("kth"), title: study("kth").school, where: "Computer Science, AI & ML focus", period: study("kth").period, tech: [] },
-      { ...base("fhs"), title: study("fhs").school, where: "Security protection training", period: "Jun 2025", tech: [] },
+    jobs: experience.map((r) => ({ ...base(r.key as Shown), title: r.title, where: r.company, period: r.period, place: r.place.split(" · ").slice(1).join(" · ") })),
+    projects: [
+      { ...base("growmark"), title: "Growmark", where: "My own product", period: "Live", href: "https://growmark.se" },
+      { ...base("vornify"), title: "Vornify", where: "My own product", period: "Live", href: "https://vornify.se" },
     ],
-    skills: d.skills?.length ? d.skills : SKILLS,
-    learning: d.learning ?? [],
+    skills: [
+      ["Core", d.skills?.length ? d.skills : CORE],
+      ["AI", ["AI agents", "Claude Code", "Claude API", "OpenAI API", "Machine Learning"]],
+      ["Programming", ["Python", "JavaScript / TypeScript", "Java", "C#"]],
+      ["Product", ["React", "Next.js", "Node.js", "Django", "FastAPI", ".NET", "GraphQL", "REST APIs"]],
+      ["Data & cloud", ["PostgreSQL", "MongoDB", "Kafka", "Elasticsearch", "Docker", "Kubernetes", "CI/CD"]],
+      ...(d.learning?.length ? [["Learning now", d.learning] as [string, string[]]] : []),
+      ["Languages", ["English and Swedish"]],
+      ["Outside work", ["Kanketsu Run Club around Djurgården", "cycling", "Stockholm tech events"]],
+    ],
     link: slug ? `${SITE}/${slug}` : SITE,
   };
 }
 
-/* One letter for everyone. It is about the person; only the link changes. */
+/* One letter for everyone, exactly as Elias wrote it. Only the link changes. */
 export const LETTER = {
   title: "Why I build",
   lead: "I like the moment when something that was only an idea starts working for a real person. That moment is why I became an engineer, and it is still why I do it.",
   body: [
-    "Curiosity drives me. I ask a lot of questions, because the hard part is usually understanding the problem, not solving it.",
-    "That is also why I like rooms full of people who make things. I once joined 40 builders at a Scrapathon in Stockholm, 24 hours from idea to pitch, and I still go to the tech events I find interesting.",
-    "I am at my best in a team that solves problems together, where what I say matters and I listen just as closely to everyone else.",
-    "Outside work I run around Djurgården with my running club, and I get on the bike when the weather is clear. If you run too, that is a good place to start a conversation.",
+    "Curiosity drives me. I ask a lot of questions before I write code, because the hard part is usually understanding the problem, not solving it.",
+    "I have built at scale and from zero. At Telia I led engineering on systems handling more than a billion data records, trusted with sensitive data for government customers. With Vornify I built a platform from nothing that more than 50 customers used. Both taught me the same thing: I do my best work when I own the outcome, not only the task.",
+    "I am at my best in a small team that solves problems together, where what I say matters and I listen just as closely to everyone else. I want to build something people need, with people who care how it is built.",
+    "Outside work I run around Djurgården with my running club, and cycle when the weather is clear.",
   ],
 };
