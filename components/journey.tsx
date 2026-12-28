@@ -116,7 +116,7 @@ const Hero = memo(function Hero({ active, onStart }: { active: boolean; onStart:
       <div className="hero-copy">
         <h1 className="hero-name"><Words text={intro.hello} from={0.3} gap={0.16} /> <em><Words text={intro.name} from={0.75} /></em></h1>
         <p className="hero-hello"><Words text={intro.text} from={1.2} gap={0.055} /></p>
-        <p className="hero-line">Elias Luzwehimana · Senior engineer · AI &amp; product · Stockholm</p>
+        <p className="hero-line">Elias Luzwehimana · Senior&nbsp;engineer · AI&nbsp;&amp;&nbsp;product · Stockholm</p>
         <div className="hero-caption"><button onClick={() => open(`moment-${photo.label}`)}>What I’m looking for <i aria-hidden>→</i></button></div>
       </div>
       <button className="hero-start" onClick={onStart}>My story <span aria-hidden>↓</span></button>
