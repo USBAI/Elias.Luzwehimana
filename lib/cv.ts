@@ -23,9 +23,12 @@ const BULLETS = {
   ],
   growmark: [
     "A sales assistant where AI agents find companies that match, research each one and show their sources.",
-    "Built the engine: an API the agents work through, a written research method, and checks that send back any claim without a source.",
+    "Built the engine: an agent API, a written research method, and checks that send back any claim without a source.",
   ],
-  vornify: ["An AI app builder, live at vornify.se. Its foundation is a backend platform I built from zero, used by 50+ customers."],
+  vornify: [
+    "An AI app builder: describe an idea in plain words and get a working web app.",
+    "Its foundation is a backend platform I built from zero, used by 50+ customers.",
+  ],
 } satisfies Partial<Record<Place, string[]>>;
 type Shown = keyof typeof BULLETS;
 

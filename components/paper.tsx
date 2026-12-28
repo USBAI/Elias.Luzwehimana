@@ -20,7 +20,7 @@ function Item({ x }: { x: CvItem }) {
   return (
     <section className="p-item">
       <h3><span><b>{x.title}</b><Bar />{x.href ? <a href={x.href}>{bare(x.href)}</a> : x.where}</span> <span className="p-when"><em>{x.place ?? x.where}</em> {x.period}</span></h3>
-      {x.bullets.map((b) => <p key={b} className="p-bullet"><i>•</i> {b}</p>)}
+      {x.bullets.map((b) => <p key={b} className="p-bullet"><i>•</i> <span>{b}</span></p>)}
       <p className="p-tech"><b>Technologies:</b> {x.tech.join(", ")}</p>
     </section>
   );

@@ -324,7 +324,7 @@ const NextChapter = memo(function NextChapter({ k, d }: { k: number; d: number }
       {nextRoles.map((r, j) => (
         <article key={r.role} className="item item-page item-next" style={itemStyle(j, k, d)} aria-hidden={j !== k} inert={j !== k}>
           <div className="item-main">
-            <p className="next-kicker"><b>{pad(j + 1)} / {pad(total)}</b>What I&apos;m looking for next</p>
+            <p className="next-kicker"><b>{pad(j + 1)} / {pad(total)}</b>What I’m looking for next</p>
             <h2>{r.role}</h2>
             <p className="next-why">{r.why}</p>
             <p className="next-fit"><b>Best fit</b>{r.fit}</p>
@@ -337,7 +337,7 @@ const NextChapter = memo(function NextChapter({ k, d }: { k: number; d: number }
       ))}
       <article className="item item-page item-next" style={itemStyle(total, k, d)} aria-hidden={k !== total} inert={k !== total}>
         <div className="item-main">
-          <p className="next-kicker"><b>In short</b>What I&apos;m looking for next</p>
+          <p className="next-kicker"><b>In short</b>What I’m looking for next</p>
           <h2>{nextTeam.title}</h2>
           <p className="next-why">Senior Engineer, Product Engineer or AI Engineer, in a team where engineers own outcomes.</p>
         </div>
@@ -401,13 +401,13 @@ const ContactChapter = memo(function ContactChapter() {
   return (
     <article className="item item-contact" data-state="current">
       <div>
-        <h2>Let&apos;s <em>talk.</em></h2>
+        <h2>Let’s <em>talk.</em></h2>
         <ul className="pitch">
           {pitch.map(([t, v]) => <li key={t}><b>{t}</b><span>{v}</span></li>)}
         </ul>
       </div>
       <div className="contact-side">
-        <p>I&apos;m looking for a senior, product or AI engineering role. Email is the fastest way to reach me.</p>
+        <p>I’m looking for a senior, product or AI engineering role. Email is the fastest way to reach me.</p>
         <a className="btn btn-black" href={`mailto:${person.email}`}>{person.email}</a>
         <div className="contact-links">
           <a href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>

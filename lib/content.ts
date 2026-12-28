@@ -40,13 +40,13 @@ export const slides: Slide[] = [
       kicker: "About",
       title: "Elias Luzwehimana",
       sections: [
-        { title: "What I'm looking for", items: ["Senior, product and AI engineering roles", "Teams that ship fast and give engineers ownership", "Stockholm: hybrid, on-site or remote"] },
-        { title: "Where I've worked", items: ["Symetri Europe: shared platform APIs in C# and .NET", "Telia: broadband data mediation portals", "Coredination: serverless B2B SaaS, plus a Scania engagement"] },
+        { title: "What I’m looking for", items: ["Senior, product and AI engineering roles", "Teams that ship fast and give engineers ownership", "Stockholm: hybrid, on-site or remote"] },
+        { title: "Where I’ve worked", items: ["Symetri Europe: shared platform APIs in C# and .NET", "Telia: broadband data mediation portals", "Coredination: serverless B2B SaaS, plus a Scania engagement"] },
       ],
       body: [
-        "I'm a software engineer with 5+ years across telecom, construction tech and B2B SaaS: Telia, Coredination (including a client engagement with Scania) and Symetri.",
+        "I’m a software engineer with 5+ years across telecom, construction tech and B2B SaaS: Telia, Coredination (including a client engagement with Scania) and Symetri.",
         "Alongside that I build two products of my own: Growmark, a sales assistant with AI research agents, and Vornify, an AI app builder.",
-        "I'm looking for a senior, product or AI engineering role.",
+        "I’m looking for a senior, product or AI engineering role.",
       ],
       meta: [["Based in", "Stockholm"], ["Focus", "Product & platform engineering"], ["Open to", "Hybrid, on-site or remote"]],
     },
@@ -101,7 +101,7 @@ export const work: Work[] = [
     logo: "/logos/symetri-icon.svg",
     type: "Symetri Europe · Aug – Nov 2026",
     summary: "Owned the internal system that manages user information, working directly with the Head of Technology and the CISO.",
-    facts: ["Security-critical data", "Worked with CISO", "C# · .NET"],
+    facts: ["Security-critical data", "Worked with the CISO", "C# · .NET"],
     stack: ["C#", ".NET", "ASP.NET Core", "Entity Framework", "Web APIs"],
     story: {
       kicker: "Symetri Europe · Senior Software Engineer",
@@ -111,12 +111,12 @@ export const work: Work[] = [
         "Symetri, part of Addnode Group, builds and delivers design and engineering software for the construction and manufacturing industries. It is an Autodesk Platinum Partner with its own products, including Naviate for BIM workflows in Revit and Civil 3D, and Sovelia for product lifecycle management.",
       ],
       sections: [
-        { title: "What I owned", items: ["The codebase of Symetri's internal user-information system", "Web APIs and reusable backend services in C#, .NET and ASP.NET Core", "Data access with Entity Framework", "Technical design and decisions on how the system evolves"] },
+        { title: "What I owned", items: ["The codebase of Symetri’s internal user-information system", "Web APIs and reusable backend services in C#, .NET and ASP.NET Core", "Data access with Entity Framework", "Technical design and decisions on how the system evolves"] },
         { title: "Working with security leadership", items: ["Close collaboration with the Head of Technology", "Changes to user data handled together with the CISO", "Security and access treated as part of the design, not added afterwards"] },
         { title: "The company", items: ["Design and engineering software for construction and manufacturing", "Autodesk Platinum Partner, part of Addnode Group", "Own products: Naviate (BIM) and Sovelia (product lifecycle)"] },
         { title: "The team", items: ["Common Services: 12 people across product, DevOps and engineering", "Full-time, hybrid, Solna"] },
       ],
-      meta: [["Role", "Senior Software Engineer"], ["Type", "Full-time · Hybrid"], ["Period", "Aug – Nov 2026 · 4 mos"], ["Location", "Solna, Stockholm"]],
+      meta: [["Role", "Senior Software Engineer"], ["Type", "Full-time · Hybrid"], ["Period", "Aug – Nov 2026 · 4 months"], ["Location", "Solna, Stockholm"]],
       tags: ["C#", ".NET", "ASP.NET Core", "Entity Framework", "Web APIs", "Security"],
     },
   },
@@ -128,7 +128,7 @@ export const work: Work[] = [
     company: "Telia",
     logo: "/logos/telia-icon.png",
     type: "Telia · Jun 2025 – Aug 2026",
-    summary: "Led engineering on the portals and services behind Telia's broadband data mediation: where raw network usage becomes data the business can bill and act on.",
+    summary: "Led engineering on the portals and services behind Telia’s broadband data mediation: where raw network usage becomes data the business can bill and act on.",
     facts: ["Lead engineer", "Telecom scale", "Kafka · Kubernetes"],
     stack: ["JavaScript", "React", "Node.js", "Elasticsearch", "Kafka", "Kubernetes"],
     story: {
@@ -136,14 +136,14 @@ export const work: Work[] = [
       title: "Broadband Data Mediation",
       body: [
         "Data mediation sits between a telecom network and the systems that run the business. It collects usage records from network equipment, validates and normalises them, and passes them on in a format that billing and other systems can use.",
-        "In Telia's Broadband Data Mediation domain I developed and maintained the customer-facing portals and the services behind them. As lead engineer I drove feature development, improved the existing applications and moved them towards scalable, containerised deployments.",
+        "In Telia’s Broadband Data Mediation domain I developed and maintained the customer-facing portals and the services behind them. As lead engineer I drove feature development, improved the existing applications and moved them towards scalable, containerised deployments.",
       ],
       sections: [
         { title: "What I led", items: ["Feature development on the customer-facing portals", "Improvements to existing applications and supporting services", "Scalable, containerised deployments running in production"] },
         { title: "What data mediation does", items: ["Collects usage data from network elements", "Validates, filters and normalises it", "Feeds billing and other downstream systems"] },
         { title: "Stack in production", items: ["JavaScript, React and Node.js across the full stack", "Kafka and Elasticsearch / OpenSearch for data flows and search", "Docker, Kubernetes and Grafana to run and observe it"] },
       ],
-      meta: [["Role", "Lead Software Engineer"], ["Type", "Full-time · On-site"], ["Period", "Jun 2025 – Aug 2026 · 1 yr 3 mos"], ["Location", "Solna, Stockholm"]],
+      meta: [["Role", "Lead Software Engineer"], ["Type", "Full-time · On-site"], ["Period", "Jun 2025 – Aug 2026 · 1 year 3 months"], ["Location", "Solna, Stockholm"]],
       tags: ["JavaScript", "React", "Node.js", "Kafka", "Elasticsearch", "OpenSearch", "Docker", "Kubernetes", "Grafana"],
     },
   },
@@ -157,7 +157,7 @@ export const work: Work[] = [
     partner: { logo: "/logos/scania.svg", name: "Scania", note: "Client" },
     type: "Coredination · Oct 2021 – May 2025",
     summary: "Built the cloud platform that runs field work for transport and rental companies, from the work order to the invoice, plus backend integrations for Scania.",
-    facts: ["3 yrs 8 mos", "Client: Scania", "AWS · GraphQL"],
+    facts: ["3 years 8 months", "Client: Scania", "AWS · GraphQL"],
     stack: ["AWS Serverless", "React", "GraphQL", "TypeScript", "DevOps"],
     story: {
       kicker: "Coredination · Software Engineer",
@@ -168,10 +168,10 @@ export const work: Work[] = [
       ],
       sections: [
         { title: "What I built", items: ["Serverless AWS services: Lambda, DynamoDB and S3", "React applications and GraphQL APIs", "API development and DevOps across the platform"] },
-        { title: "Scania (~5 months)", items: ["Internal tooling and backend integrations", "Python and Django services with PostgreSQL and AWS RDS", "REST APIs and Docker-based deployments"] },
+        { title: "Scania, about five months", items: ["Internal tooling and backend integrations", "Python and Django services with PostgreSQL and AWS RDS", "REST APIs and Docker-based deployments"] },
         { title: "The product", items: ["Work orders, scheduling and dispatch", "Mobile time reporting and job documentation", "From the field to the invoice in one system"] },
       ],
-      meta: [["Role", "Software Engineer"], ["Type", "Contract · On-site"], ["Period", "Oct 2021 – May 2025 · 3 yrs 8 mos"], ["Location", "Sundbyberg, Stockholm"]],
+      meta: [["Role", "Software Engineer"], ["Type", "Contract · On-site"], ["Period", "Oct 2021 – May 2025 · 3 years 8 months"], ["Location", "Sundbyberg, Stockholm"]],
       tags: ["AWS", "Serverless", "React", "TypeScript", "GraphQL", "Node.js", "Python", "Django", "PostgreSQL", "Docker", "DevOps"],
     },
   },
@@ -196,11 +196,11 @@ export const projects: Work[] = [
       sections: [
         { title: "The problem", items: ["Sales teams spend most of the week finding companies and reading up on them", "That leaves little time for talking to customers", "When a deal is lost, nobody records why, so the team never learns"] },
         { title: "What the product does", items: ["Targeting agents: a standing brief of who to find, where, who decides and what makes them ready to buy", "Every client arrives researched: why it fits, the evidence, how sure the research is, and the person to reach", "A client board from first contact to won or lost, with a required reason", "Dashboards for what the agents found and what the team did with it"] },
-        { title: "The agent engine", items: ["An API made for AI agents: Claude Code reads its work list, the target and the customer's profile from it, and delivers the research back", "A written research method the agent reads at the start of every run, so every company is judged the same way", "Evidence or nothing: a reason without a source is sent back with the place it is missing", "Two scores that are never mixed: how well a company fits, and how sure the research is that it is ready to buy", "What sellers mark as good, bad, won or lost goes into the next run"] },
-        { title: "What I built around it", items: ["Public site in five languages: English, Swedish, Norwegian, Danish and Finnish", "The customer app: board, client pages, calendar, dashboard and a company admin console", "Growmark's own back office: onboarding, plans, demo bookings and an API console", "A keyed API that delivers researched clients to a customer's board", "Three MongoDB databases behind one server-side data layer, with signed sessions and rate limiting"] },
+        { title: "The agent engine", items: ["An API made for AI agents: Claude Code reads its work list, the target and the customer’s profile from it, and delivers the research back", "A written research method the agent reads at the start of every run, so every company is judged the same way", "Evidence or nothing: a reason without a source is sent back with the place it is missing", "Two scores that are never mixed: how well a company fits, and how sure the research is that it is ready to buy", "What sellers mark as good, bad, won or lost goes into the next run"] },
+        { title: "What I built around it", items: ["Public site in five languages: English, Swedish, Norwegian, Danish and Finnish", "The customer app: board, client pages, calendar, dashboard and a company admin console", "Growmark’s own back office: onboarding, plans, demo bookings and an API console", "A keyed API that delivers researched clients to a customer’s board", "Three MongoDB databases behind one server-side data layer, with signed sessions and rate limiting"] },
       ],
       body: [
-        "Growmark is a sales assistant for companies that sell to other companies. A sales team describes its target once, as a targeting agent. Growmark finds the companies that match and researches each one, and the result lands on the team's board.",
+        "Growmark is a sales assistant for companies that sell to other companies. A sales team describes its target once, as a targeting agent. Growmark finds the companies that match and researches each one, and the result lands on the team’s board.",
         "The people do the selling. Growmark never sends an email or makes a call. It does the finding and the reading, and shows its sources, so a seller can open a client page and start the conversation informed.",
         "I own all of it: the product idea, the design system, the public site, the app, the data layer and the operations. The research runs on Claude Code through my own agent API. The rest is built with Next.js, React, TypeScript, Tailwind CSS and MongoDB, and runs on Vercel.",
       ],
@@ -250,7 +250,7 @@ export type Level = "Advanced" | "Intermediate";
 export const stack: [string, [string, Level][]][] = [
   ["AI & soft skills", [["AI/ML integration", "Advanced"], ["Prompt engineering", "Advanced"], ["TensorFlow / OpenAI APIs", "Advanced"], ["Team leadership", "Advanced"], ["Agile / Scrum", "Advanced"], ["System architecture", "Advanced"], ["Client relations", "Advanced"]]],
   ["Frontend", [["React.js & Next.js", "Advanced"], ["TypeScript / JavaScript", "Advanced"], ["Tailwind CSS", "Advanced"], ["HTML5 & CSS3", "Advanced"], ["Responsive design", "Advanced"], ["Figma (UI/UX)", "Advanced"]]],
-  ["Backend", [["Node.js / Express.js", "Advanced"], ["Python / Django / FastAPI", "Advanced"], ["GraphQL", "Advanced"], ["REST API design", "Advanced"], ["C# / .NET Core", "Advanced"], ["Java / Spring Boot", "Intermediate"], ["Apache Kafka", "Intermediate"]]],
+  ["Backend", [["Node.js / Express.js", "Advanced"], ["Python / Django / FastAPI", "Advanced"], ["GraphQL", "Advanced"], ["REST API design", "Advanced"], ["C# / .NET", "Advanced"], ["Java / Spring Boot", "Intermediate"], ["Apache Kafka", "Intermediate"]]],
   ["Cloud & data", [["AWS (Lambda, S3, RDS, EC2)", "Intermediate"], ["PostgreSQL / MongoDB", "Advanced"], ["Elasticsearch / OpenSearch", "Intermediate"], ["Firebase", "Advanced"], ["Grafana", "Advanced"]]],
   ["DevOps", [["Docker & Kubernetes", "Advanced"], ["CI/CD pipelines", "Advanced"], ["Git & GitHub", "Advanced"], ["JFrog", "Advanced"], ["SSH & PowerShell", "Advanced"]]],
   ["Infrastructure as code", [["Terraform", "Intermediate"], ["AWS CloudFormation", "Intermediate"], ["Cloud resource provisioning", "Intermediate"], ["State management", "Advanced"]]],
@@ -262,7 +262,7 @@ export const ai: AiPage[] = [
   {
     name: "Daily work",
     kicker: "AI · In my daily work",
-    title: "AI is part of how I work, every day.",
+    title: "AI is part of how I\u00a0work, every day.",
     lead: "I know Python, JavaScript and Java in depth. On that base, AI lets me get productive in a new language or stack fast. Put me in a C++ codebase I have never seen, and within a few weeks I am comfortable building and running it.",
     label: "What that means for a team",
     points: [
@@ -274,7 +274,7 @@ export const ai: AiPage[] = [
   {
     name: "Judgment",
     kicker: "AI · Judgment",
-    title: "AI writes fast. I decide what ships.",
+    title: "AI writes fast. I\u00a0decide what ships.",
     lead: "At Telia I managed more than a billion data records from Swedish infrastructure. At that scale a small mistake is expensive, so I look at everything with a second eye, including what AI produces.",
     stat: ["1B+", "data records managed at Telia"],
     label: "What I check before it ships",
@@ -297,7 +297,7 @@ export const education: Education[] = [
     mark: "KTH",
     school: "KTH Royal Institute of Technology",
     what: "Computer Science · AI & ML focus · Online",
-    period: "2022 – 2025",
+    period: "2022\u00a0–\u00a02025",
     facts: ["3 years", "AI & ML focus", "Online"],
     text: "A three-year online Computer Science programme focused on AI, machine learning and software engineering, studied alongside my engineering role at Coredination.",
     meta: [["Field", "Computer Science"], ["Focus", "AI & ML software engineering"], ["Format", "Online · 3 years"], ["Period", "Sep 2022 – Jun 2025"]],
@@ -344,7 +344,7 @@ export const education: Education[] = [
       },
       sections: [
         { title: "Why I took it", items: ["To work with highly sensitive data at Telia", "Government customers such as Polismyndigheten, Skatteverket and Migrationsverket", "Completed the same month I started at Telia"] },
-        { title: "What the training covers", items: ["The security protection requirements that apply", "Personal responsibility in the work for Sweden's security", "Responsibility in security protection work", "Practical ways to contribute to and maintain security protection"] },
+        { title: "What the training covers", items: ["The security protection requirements that apply", "Personal responsibility in the work for Sweden’s security", "Responsibility in security protection work", "Practical ways to contribute to and maintain security protection"] },
       ],
       meta: [["Course", "Security protection"], ["Completed", "20 June 2025"], ["Issued by", "Försvarshögskolan & MSB"], ["Taken for", "Telia"]],
     },
@@ -354,7 +354,7 @@ export const education: Education[] = [
 /* How I work with a team: from understanding the problem to getting it shipped. */
 export type Step = { n: string; name: string; title: string; text: string; output: string; me: string; team: string };
 export const method: Step[] = [
-  { n: "01", name: "Understand", title: "Start with the problem, not the ticket.", text: "I ask a lot of questions. Before I write code I talk to the people who know the system and its users, and write down what we know, what we don't and what a good result looks like.", output: "A shared picture of the problem", me: "Questions, a read of the codebase and a written summary", team: "Context, history and the right people to talk to" },
+  { n: "01", name: "Understand", title: "Start with the problem, not the ticket.", text: "I ask a lot of questions. Before I write code I talk to the people who know the system and its users, and write down what we know, what we don’t and what a good result looks like.", output: "A shared picture of the problem", me: "Questions, a read of the codebase and a written summary", team: "Context, history and the right people to talk to" },
   { n: "02", name: "Decide", title: "Decide in the open.", text: "I bring options with their trade-offs, say which one I would pick and why, and then listen. I test each option against load, security and who will maintain it. Once we decide, it is written down with an owner.", output: "A decision everyone can explain", me: "Options, a recommendation and the trade-offs", team: "Priorities, challenge and the final call" },
   { n: "03", name: "Build", title: "Keep the work visible.", text: "I ship in small steps, show working software early and say so when something is off. Nobody should have to ask where things stand.", output: "Working software, shown early", me: "Engineering, reviews and demos", team: "Feedback while it is still cheap to change" },
   { n: "04", name: "Ship", title: "Finish properly.", text: "Done means in production, monitored and documented, so the next person can pick it up without me in the room.", output: "A release the team can run", me: "Release, monitoring and documentation", team: "A review of the outcome and the next priority" },
@@ -378,20 +378,20 @@ export const pitch: [string, string][] = [
   ["5+ years in production", "Telecom, construction tech and B2B SaaS at Symetri, Telia and Coredination, including client work for Scania."],
   ["Two products of my own", "I build and run Growmark and Vornify, so I own work from the first idea to production."],
   ["Security-trained", "Security protection training from Försvarshögskolan and MSB, taken for work with highly sensitive data at Telia."],
-  ["Available now", "Ready to start immediately. Stockholm: hybrid, on-site or remote."],
+  ["Available now", "Ready to start immediately. Stockholm: hybrid, on\u2060-\u2060site or remote."],
 ];
 
-/* What I'm looking for next: the roles, why, and the evidence behind each. */
+/* What I’m looking for next: the roles, why, and the evidence behind each. */
 export type NextRole = { role: string; kicker: string; why: string; proof: [string, string][]; fit: string };
 export const nextRoles: NextRole[] = [
   {
     role: "Senior Engineer",
     kicker: "Next · Role 1 of 3",
-    why: "I've spent more than five years shipping production systems. The next step is owning bigger parts of a system end to end, setting technical direction and raising the bar for the people around me.",
+    why: "I’ve spent more than five years shipping production systems. The next step is owning bigger parts of a system end to end, setting technical direction and raising the bar for the people around me.",
     proof: [
       ["Telia", "Lead Software Engineer on broadband data mediation portals"],
       ["Symetri", "Owned a security-critical user-information system with the CISO"],
-      ["Coredination", "3 yrs 8 mos across frontend, backend and serverless AWS"],
+      ["Coredination", "3 years 8 months across frontend, backend and serverless AWS"],
     ],
     fit: "Teams with production systems at scale, where ownership is expected.",
   },
@@ -420,7 +420,7 @@ export const nextRoles: NextRole[] = [
 ];
 
 export const nextTeam = {
-  title: "Where I'll do my best work",
+  title: "Where I’ll do my best work",
   points: [
     ["Fast-growing startups", "Small teams with clear goals, real ownership and short paths from idea to production."],
     ["Big tech", "Teams that care about engineering quality and systems used by a lot of people."],

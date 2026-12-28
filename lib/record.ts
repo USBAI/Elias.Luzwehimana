@@ -78,7 +78,9 @@ export function checkVersion(data: unknown): string[] {
   for (const s of d.skills ?? []) if (!covers(real, s)) errors.push(`Skills: ${s} is not in the record. If you are studying it, list it under learning.`);
   return [...new Set(errors)];
 }
-export const parseVersion = (raw?: string): VersionData => { try { const d = JSON.parse(raw || "{}"); return checkVersion(d).length ? {} : d; } catch { return {}; } };
+/* Straight apostrophes become typographic ones, as everywhere else on the site. */
+const curly = (d: VersionData): VersionData => JSON.parse(JSON.stringify(d).replace(/(?<=\p{L})'(?=\p{L}|\s)/gu, "’"));
+export const parseVersion = (raw?: string): VersionData => { try { const d = JSON.parse(raw || "{}"); return checkVersion(d).length ? {} : curly(d); } catch { return {}; } };
 
 /* Public ids: eight random characters, no look-alikes, and nothing about the company. */
 export const SLUG = /^[a-hjkmnp-z2-9]{8}$/;

@@ -5,13 +5,13 @@ html:has(.paper){background:#e9ede1}
 .paper{width:210mm;max-width:100%;min-height:297mm;margin:24px auto;padding:9mm 18mm 8mm;background:#fff;color:#1c1f19;font-family:var(--lora),serif;font-size:9pt;line-height:1.42;display:flex;flex-direction:column}
 .paper header{text-align:center;border-bottom:1.5px solid #111;padding-bottom:9px}
 .paper h1{font:400 32pt/1.05 var(--serif)}
-.paper .p-line{font:italic 400 14pt/1.35 var(--serif);color:#667a2f}
+.paper .p-line{font:italic 400 14pt/1.35 var(--serif);color:#667a2f;word-spacing:.08em}
 .paper a{color:#667a2f;text-decoration:underline;text-underline-offset:2px}
 .paper b{font-weight:600}
 .p-bar{color:#c9cdbf;margin:0 4px}
-.paper h2{font-size:8.4pt;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #cfd2c6;margin:9px 0 5px;padding-bottom:2px}
+.paper h2{font-size:8.4pt;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #cfd2c6;margin:11px 0 5px;padding-bottom:2px}
 .paper .p-summary{font:400 14pt/1.25 var(--serif)}
-.p-stats{display:flex;margin-top:4px;font-size:8.6pt;line-height:1.3;color:#3c4037}
+.p-stats{display:flex;margin:4px 0 5px;font-size:8.6pt;line-height:1.3;color:#3c4037}
 .p-stats p{flex:1;display:flex;align-items:center;gap:12px;padding-left:18px;border-left:1px solid #b9c39a}
 .p-stats p:first-child{padding-left:0;border:0}
 .p-stats b{font:400 24pt/1 var(--serif);color:#667a2f}
@@ -19,9 +19,9 @@ html:has(.paper){background:#e9ede1}
 .p-item h3{margin:0;font-size:10.2pt;font-weight:400;color:#1c1f19;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .p-when{white-space:nowrap;font-size:9pt}
 .p-when em{color:#7b7f73;margin-right:5px}
-.p-bullet{padding-left:12px;text-indent:-10px}
-.p-bullet i{color:#667a2f;font-style:normal;margin-right:3px}
-.p-tech{padding-left:12px}
+.p-bullet{display:flex;padding-left:2px}
+.p-bullet i{flex:0 0 12px;color:#667a2f;font-style:normal}
+.p-tech{padding-left:14px}
 .p-skill{display:flex}
 .p-skill b{flex:0 0 122px}
 .paper footer{margin-top:auto;padding-top:6px;border-top:1.5px solid #111;text-align:center}
