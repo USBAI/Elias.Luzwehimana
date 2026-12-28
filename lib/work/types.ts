@@ -1,6 +1,8 @@
+import { checkVersion } from "@/lib/record";
+
 /* Collections: roles to apply for, people contacted, collected emails for cold outreach, the platforms used to find roles,
    interview prep (one per role), calendar events, and one stats snapshot per day (the trendlines). */
-export const COLLECTIONS = ["jobs", "contacts", "emails", "platforms", "prep", "events", "stats", "signals", "market"] as const;
+export const COLLECTIONS = ["jobs", "contacts", "emails", "platforms", "prep", "events", "stats", "signals", "market", "versions"] as const;
 export type Col = (typeof COLLECTIONS)[number];
 export const isCol = (v: string): v is Col => (COLLECTIONS as readonly string[]).includes(v);
 
@@ -125,6 +127,16 @@ export type Signal = Base & SignalInput;
 export type MarketInput = { date: string; source: string; keyword: string; area: string; count: string; remote: string };
 export type Market = Base & MarketInput;
 
+/* Versions: the portfolio, CV and cover letter prepared for one company. "data" holds the edits as JSON (see lib/record.ts),
+   "gaps" what the ad asks for that the record does not cover, one per line. "slug" is the public id and is set by the server. */
+export const VERSION_STATUSES = ["draft", "ready", "withdrawn"] as const;
+export type VersionStatus = (typeof VERSION_STATUSES)[number];
+export const VERSION_LABEL: Record<VersionStatus, string> = { draft: "Draft", ready: "Ready to send", withdrawn: "Withdrawn" };
+export const GROUPS = ["software", "fullstack", "ai"] as const;
+export const GROUP_LABEL: Record<(typeof GROUPS)[number], string> = { software: "Software, product, platform", fullstack: "Fullstack", ai: "AI, agentic, ML" };
+export type VersionInput = { company: string; role: string; group: (typeof GROUPS)[number]; jobId: string; adUrl: string; ad: string; data: string; gaps: string; status: VersionStatus };
+export type Version = Base & VersionInput & { slug: string };
+
 /* Stats: one document per day with the count of every list by status, stored as JSON. */
 export type Snapshot = { date: string; counts: string };
 export type Counts = Record<"jobs" | "contacts" | "emails", Record<string, number>>;
@@ -181,6 +193,13 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
     required: ["date"],
     fields: { date, counts: (v) => text(v, 4000) },
   },
+  versions: {
+    required: ["company", "role"],
+    fields: {
+      company: (v) => text(v, 120), role: (v) => text(v, 160), group: (v) => oneOf(GROUPS, v, "software"), jobId: (v) => text(v, 40), adUrl: link, ad: (v) => text(v, 20000),
+      data: (v) => (typeof v === "string" ? v : JSON.stringify(v ?? {})), gaps: (v) => text(v, 4000), status: (v) => oneOf(VERSION_STATUSES, v, "draft"),
+    },
+  },
   market: {
     required: ["keyword"],
     fields: {
@@ -205,6 +224,13 @@ export function clean(col: Col, body: unknown, partial = false): { data: Record<
   const { fields, required } = SHAPES[col];
   const data: Record<string, string> = {};
   for (const [key, fn] of Object.entries(fields)) if (!partial || key in src) data[key] = fn(src[key]);
+  // A version may only say what the master record says.
+  if (col === "versions" && "data" in data) {
+    let parsed: unknown;
+    try { parsed = JSON.parse(data.data); } catch { return { data, error: "\"data\" must be JSON." }; }
+    const errors = checkVersion(parsed);
+    if (errors.length) return { data, error: errors.join(" ") };
+  }
   const missing = required.find((k) => (!partial || k in data) && !data[k]);
   return missing ? { data, error: `"${missing}" is required.` } : { data };
 }

@@ -138,8 +138,7 @@ h1,h2,h3,h4,p,figure,dl,dd{margin:0}
 .logo-sm{height:34px;min-width:34px;padding:0 9px;border-radius:10px;margin-right:12px;vertical-align:middle;box-shadow:none}
 .logo-sm img{height:15px;width:auto;max-width:84px}
 .logo-sm b{font-family:var(--serif);font-weight:400;font-size:17px;color:var(--olive)}
-.logo img[alt=Clarge]{height:30px}
-.logo-sm img[alt=Clarge]{height:17px}
+.logo-md img[alt=Vornify],.logo-sm img[alt=Vornify]{height:26px}
 
 .logo-row{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 .logo-row .logo-md{margin:0}
@@ -414,7 +413,7 @@ h1,h2,h3,h4,p,figure,dl,dd{margin:0}
 .avatar-row>.logo:first-child img[alt="KTH Royal Institute of Technology"]{height:52px}
 .avatar-row>.logo:first-child img[alt="Försvarshögskolan"]{height:38px;max-width:190px}
 .avatar-row>.logo:first-child img[alt=Growmark]{height:34px}
-.avatar-row>.logo:first-child img[alt=Clarge]{height:30px}
+.avatar-row>.logo:first-child img[alt=Vornify]{height:32px}
 .avatar-row .logo~.logo{height:48px;padding:0 14px}
 .avatar-row .logo~.logo img{height:18px}
 .profile-body{grid-column:1;grid-row:3;min-width:0;display:block;padding:0 0 70px}

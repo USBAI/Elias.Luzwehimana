@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { entry, suggestionsFor } from "@/lib/entries";
+import { suggestionsFor } from "@/lib/entries";
+import { useContent } from "./content-provider";
 import { Logo } from "./logo";
 import { SafeImg } from "./safe-img";
 
@@ -10,6 +11,7 @@ export const useStory = () => useContext(Ctx);
 /* "Read more" opens a room about one page: the full story, the details, and then
    a few suggestions for where to go next. "Back" returns you to where you were. */
 export function StoryProvider({ children }: { children: React.ReactNode }) {
+  const { entries } = useContent();
   const [id, setId] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const [swap, setSwap] = useState(false);
@@ -48,9 +50,9 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
     return () => { root.removeEventListener("scroll", onScroll); document.removeEventListener("keydown", onKey); };
   }, [id, close]);
 
-  const e = id ? entry(id) : null;
+  const e = id ? entries.find((x) => x.id === id) ?? null : null;
   const s = e?.story;
-  const suggestions = id ? suggestionsFor(id) : [];
+  const suggestions = id ? suggestionsFor(entries, id) : [];
 
   return (
     <Ctx.Provider value={{ open, isOpen: !!id }}>

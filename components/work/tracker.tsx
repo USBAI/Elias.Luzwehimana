@@ -3,11 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CHANNELS, CONTACT_LABEL, CONTACT_STATUSES, PLATFORM_LABEL, PLATFORM_STATUSES, STATUSES, STATUS_LABEL, TIERS, TIER_LABEL, tierOf,
-  type CalEvent, type Contact, type EmailLead, type Job, type Platform, type Snapshot,
+  type CalEvent, type Contact, type EmailLead, type Job, type Platform, type Snapshot, type Version,
 } from "@/lib/work/types";
 import { Calendar, type CalItem } from "./calendar";
 import { Stats } from "./stats";
 import { Interviews } from "./interviews";
+import { Versions } from "./versions";
 
 type Item = { id: string; updatedAt: string; status: string; nextDate?: string } & Record<string, string>;
 type Field = { key: string; label: string; type?: "text" | "date" | "select" | "area"; options?: [string, string][]; wide?: boolean; required?: boolean; placeholder?: string };
@@ -82,15 +83,15 @@ const VIEWS: Record<View, { label: string; add: string; noun: string; fields: Fi
   platforms: { label: "Platforms", add: "+ Add platform", noun: "platform", fields: PLATFORM_FIELDS, statuses: pairs(PLATFORM_STATUSES, PLATFORM_LABEL), first: "todo" },
 };
 
-type Panel = "lists" | "interviews" | "calendar" | "stats";
+type Panel = "lists" | "interviews" | "calendar" | "stats" | "versions";
 
-export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: EmailLead[]; platforms: Platform[]; events: CalEvent[]; stats: Snapshot[]; loadError: string }) {
+export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: EmailLead[]; platforms: Platform[]; events: CalEvent[]; stats: Snapshot[]; versions: Version[]; loadError: string }) {
   const router = useRouter();
   const [data, setData] = useState<Record<View, Item[]>>({ jobs: props.jobs as unknown as Item[], contacts: props.contacts as unknown as Item[], emails: props.emails as unknown as Item[], platforms: props.platforms as unknown as Item[] });
   const [view, setView] = useState<View>("jobs");
   const [panel, setPanel] = useState<Panel>("lists");
   const [events, setEvents] = useState<Item[]>(props.events as unknown as Item[]);
-  useEffect(() => { const p = new URLSearchParams(location.search).get("tab"); if (p === "calendar" || p === "stats" || p === "interviews") setPanel(p); }, []);
+  useEffect(() => { const p = new URLSearchParams(location.search).get("tab"); if (p === "calendar" || p === "stats" || p === "interviews" || p === "versions") setPanel(p); }, []);
   const go = (p: Panel, v?: View) => { setPanel(p); if (v) setView(v); setQuery(""); history.replaceState(null, "", p === "lists" ? "/work" : `/work?tab=${p}`); };
   const saveEvent = async (input: Record<string, string>, id?: string) => {
     if (id) { const { item } = await api<{ item: Item }>(`/api/work/events/${id}`, "PATCH", input); setEvents((all) => all.map((e) => (e.id === id ? item : e))); }
@@ -170,6 +171,7 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
         ))}
         <span className="w-views-gap" aria-hidden />
         <button data-active={panel === "interviews"} onClick={() => go("interviews")}><Icon name="interviews" />Interviews<b>{count("jobs", "interview") + count("jobs", "offer")}</b></button>
+        <button data-more data-active={panel === "versions"} onClick={() => go("versions")}><Icon name="versions" />Versions<b>{props.versions.length}</b></button>
         <button data-active={panel === "calendar"} onClick={() => go("calendar")}><Icon name="calendar" />Calendar{due > 0 && <b className="w-due">{due}</b>}</button>
         <button data-active={panel === "stats"} onClick={() => go("stats")}><Icon name="stats" />Stats</button>
         <button data-more onClick={() => router.push("/work/clarge")}><Icon name="clarge" />Clarge</button>
@@ -179,6 +181,7 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
       {panel === "stats" && (
         <nav className="w-more w-more-phone" aria-label="Stats sections">
           <button data-active={panel === "stats"} onClick={() => go("stats")}>Job search</button>
+          <button onClick={() => go("versions")}>Versions</button>
           <button onClick={() => router.push("/work/clarge")}>Clarge</button>
         </nav>
       )}
@@ -195,6 +198,7 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
       {panel === "calendar" && <Calendar jobs={data.jobs as CalItem[]} contacts={data.contacts as CalItem[]} emails={data.emails as CalItem[]} events={events as CalItem[]}
         onSave={saveEvent} onRemove={removeEvent} onOpen={(v, item) => { go("lists", v); setEditing(item as Item); }} />}
       {panel === "interviews" && <Interviews jobs={data.jobs} events={events} onPatch={(job, change) => patch("jobs", job as Item, change)} />}
+      {panel === "versions" && <Versions initial={props.versions} />}
       {panel === "stats" && <Stats jobs={data.jobs} contacts={data.contacts} emails={data.emails} events={events} stats={props.stats} />}
       {panel === "lists" && <>
 
@@ -293,6 +297,7 @@ const ICONS: Record<string, string> = {
   platforms: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   calendar: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
   stats: "M4 19l5-6 4 3 7-9M4 4v16h16",
+  versions: "M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6",
   interviews: "M5 12h3l2-5 4 10 2-5h3",
   clarge: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
 };

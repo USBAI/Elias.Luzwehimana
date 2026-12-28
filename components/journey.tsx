@@ -1,6 +1,7 @@
 "use client";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { about, ai, education, experience, method, nextRoles, nextTeam, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
+import { about, ai, education, method, nextRoles, nextTeam, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
+import { useContent } from "./content-provider";
 import { useStory } from "./story";
 import { Logo } from "./logo";
 import { SafeImg } from "./safe-img";
@@ -43,6 +44,7 @@ function canScroll(target: EventTarget | null, dir: number) {
 function PillBar({ tone, showMenu, current, onJump }: { tone: "dark" | "light"; showMenu: boolean; current: number; onJump: (ci: number) => void }) {
   const [open, setOpen] = useState<"menu" | "contact" | null>(null);
   const [copied, setCopied] = useState(false);
+  const { cv, coverLetter } = useContent();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!showMenu && open === "menu") setOpen(null); }, [showMenu, open]);
   useEffect(() => {
@@ -84,8 +86,8 @@ function PillBar({ tone, showMenu, current, onJump }: { tone: "dark" | "light"; 
         <a className="contact-row" href={person.phoneHref}><span>Phone</span><b>{person.phone}</b></a>
         <a className="contact-row" href={person.linkedin} target="_blank" rel="noreferrer"><span>LinkedIn</span><b>Profile ↗</b></a>
         <a className="contact-row" href={person.github} target="_blank" rel="noreferrer"><span>GitHub</span><b>USBAI ↗</b></a>
-        <a className="contact-row" href={person.cv} target="_blank" rel="noreferrer"><span>CV</span><b>PDF ↗</b></a>
-        <a className="contact-row" href={person.coverLetter} target="_blank" rel="noreferrer"><span>Cover letter</span><b>PDF ↗</b></a>
+        <a className="contact-row" href={cv} target="_blank" rel="noreferrer"><span>CV</span><b>Open ↗</b></a>
+        <a className="contact-row" href={coverLetter} target="_blank" rel="noreferrer"><span>Cover letter</span><b>Open ↗</b></a>
       </div>
     </div>
   );
@@ -220,6 +222,7 @@ const WorkChapter = memo(function WorkChapter({ k, d, items, prefix }: { k: numb
 });
 
 const EducationChapter = memo(function EducationChapter({ k, d }: { k: number; d: number }) {
+  const { education } = useContent();
   const { open } = useStory();
   return (
     <>
@@ -335,7 +338,7 @@ const NextChapter = memo(function NextChapter({ k, d }: { k: number; d: number }
         <div className="item-main">
           <p className="next-kicker"><b>In short</b>What I&apos;m looking for next</p>
           <h2>{nextTeam.title}</h2>
-          <p className="next-why">Senior Engineer, Product Engineer or Founding Engineer, in a team where engineers own outcomes.</p>
+          <p className="next-why">Senior Engineer, Product Engineer or AI Engineer, in a team where engineers own outcomes.</p>
         </div>
         <aside className="next-proof">
           <p className="card-label">Where</p>
@@ -347,6 +350,7 @@ const NextChapter = memo(function NextChapter({ k, d }: { k: number; d: number }
 });
 
 const ExperienceChapter = memo(function ExperienceChapter() {
+  const { experience } = useContent();
   return (
     <article className="item item-wide" data-state="current">
       <div className="chapter-head">
@@ -402,7 +406,7 @@ const ContactChapter = memo(function ContactChapter() {
         </ul>
       </div>
       <div className="contact-side">
-        <p>I&apos;m looking for a senior, founding or product engineering role. Email is the fastest way to reach me.</p>
+        <p>I&apos;m looking for a senior, product or AI engineering role. Email is the fastest way to reach me.</p>
         <a className="btn btn-black" href={`mailto:${person.email}`}>{person.email}</a>
         <div className="contact-links">
           <a href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
@@ -419,6 +423,7 @@ const ContactChapter = memo(function ContactChapter() {
 export function Journey() {
   const [step, setStep] = useState(0);
   const { isOpen } = useStory();
+  const content = useContent();
   const stepRef = useRef(0);
   const blocked = useRef(false);
   stepRef.current = step;
@@ -519,8 +524,8 @@ export function Journey() {
         <section key={c.id} className={`chapter chapter-${c.id}`} data-state={state(i, ci)} data-near={Math.abs(i - ci) <= 1} aria-hidden={i !== ci} inert={i !== ci || isOpen} aria-label={c.label}>
           {c.id !== "hero" && c.id !== "contact" && <div className="splash" aria-hidden><i /><i /><i /></div>}
           {c.id === "hero" && <Hero active={ci === 0} onStart={startWork} />}
-          {c.id === "work" && <WorkChapter k={itemIndex(i)} d={0} items={work} prefix="work" />}
-          {c.id === "projects" && <WorkChapter k={itemIndex(i)} d={0} items={projects} prefix="project" />}
+          {c.id === "work" && <WorkChapter k={itemIndex(i)} d={0} items={content.work} prefix="work" />}
+          {c.id === "projects" && <WorkChapter k={itemIndex(i)} d={0} items={content.projects} prefix="project" />}
           {c.id === "education" && <EducationChapter k={itemIndex(i)} d={0} />}
           {c.id === "method" && <MethodChapter k={itemIndex(i)} d={0} />}
           {c.id === "ai" && <AiChapter k={itemIndex(i)} d={0} />}

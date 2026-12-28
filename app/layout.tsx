@@ -5,10 +5,10 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://elias-luzwehimana.vercel.app"),
   title: "Elias Luzwehimana — Senior Software Engineer",
   description:
-    "Senior software engineer in Stockholm. Product and platform engineering across Telia, Coredination, Symetri, plus Growmark, my own product. Open to founding, senior and product engineering roles.",
+    "Senior software engineer in Stockholm. Product and platform engineering across Telia, Coredination, Symetri, plus my own products Growmark and Vornify. Open to senior, product and AI engineering roles.",
   openGraph: {
     title: "Elias Luzwehimana — Senior Software Engineer",
-    description: "Product and platform engineer in Stockholm. Open to founding, senior and product engineering roles.",
+    description: "Product and platform engineer in Stockholm. Open to senior, product and AI engineering roles.",
     url: "/",
     siteName: "Elias Luzwehimana",
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Elias Luzwehimana, Senior & Product Engineer" }],

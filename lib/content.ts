@@ -20,7 +20,7 @@ export const person = {
   linkedin: "https://www.linkedin.com/in/elias-luzwehimana-191a66233/",
   github: "https://github.com/USBAI",
   summary:
-    "I build and run production software. Most recently platform APIs at Symetri and data mediation at Telia, alongside Growmark, my own product.",
+    "I build and run production software. Most recently platform APIs at Symetri and data mediation at Telia, alongside Growmark and Vornify, my own products.",
   availability: "Open to new roles",
   cv: "/cv/Elias-Luzwehimana-CV.pdf",
   coverLetter: "/cv/Elias-Luzwehimana-Cover-Letter.pdf",
@@ -40,13 +40,13 @@ export const slides: Slide[] = [
       kicker: "About",
       title: "Elias Luzwehimana",
       sections: [
-        { title: "What I'm looking for", items: ["Senior, founding or product engineering roles", "Teams that ship fast and give engineers ownership", "Stockholm: hybrid, on-site or remote"] },
+        { title: "What I'm looking for", items: ["Senior, product and AI engineering roles", "Teams that ship fast and give engineers ownership", "Stockholm: hybrid, on-site or remote"] },
         { title: "Where I've worked", items: ["Symetri Europe: shared platform APIs in C# and .NET", "Telia: broadband data mediation portals", "Coredination: serverless B2B SaaS, plus a Scania engagement"] },
       ],
       body: [
         "I'm a software engineer with 5+ years across telecom, construction tech and B2B SaaS: Telia, Coredination (including a client engagement with Scania) and Symetri.",
-        "Alongside that I founded and ran Clarge, a small software studio, until November 2026, and build Growmark, my own product for sales teams.",
-        "I'm looking for a senior, founding or product engineering role.",
+        "Alongside that I build two products of my own: Growmark, a sales assistant with AI research agents, and Vornify, an AI app builder.",
+        "I'm looking for a senior, product or AI engineering role.",
       ],
       meta: [["Based in", "Stockholm"], ["Focus", "Product & platform engineering"], ["Open to", "Hybrid, on-site or remote"]],
     },
@@ -89,11 +89,12 @@ export const slides: Slide[] = [
 
 export type Partner = { logo: string; name: string; note: string };
 export type Banner = { src: string; position?: string; credit?: string };
-export type Work = { banner?: Banner; name: string; role?: string; company?: string; highlights?: string[]; facts?: string[]; type: string; logo?: string; mark?: string; partner?: Partner; summary: string; status?: string; href?: string; stack: string[]; featured?: boolean; story: Story };
+export type Work = { key: string; banner?: Banner; name: string; role?: string; company?: string; highlights?: string[]; facts?: string[]; type: string; logo?: string; mark?: string; partner?: Partner; summary: string; status?: string; href?: string; stack: string[]; featured?: boolean; story: Story };
 
 export const work: Work[] = [
   {
     banner: { src: "/banners/symetri.webp", position: "76% 50%", credit: "Image: Symetri" },
+    key: "symetri",
     name: "User information platform",
     role: "Senior Software Engineer",
     company: "Symetri Europe",
@@ -121,6 +122,7 @@ export const work: Work[] = [
   },
   {
     banner: { src: "/banners/telia.webp", position: "50% 22%", credit: "Telia HQ, Solna · Photo: Jopparn, CC BY-SA 3.0" },
+    key: "telia",
     name: "Broadband Data Mediation",
     role: "Lead Software Engineer",
     company: "Telia",
@@ -147,6 +149,7 @@ export const work: Work[] = [
   },
   {
     banner: { src: "/banners/coredination.webp", position: "55% 55%", credit: "The Coredination app in the field · Image: Coredination" },
+    key: "coredination",
     name: "Field Service SaaS",
     role: "Software Engineer",
     company: "Coredination",
@@ -176,18 +179,19 @@ export const work: Work[] = [
 
 export const projects: Work[] = [
   {
+    key: "growmark",
     name: "Growmark",
     banner: { src: "/banners/growmark.webp", credit: "Growmark" },
     logo: "/logos/growmark.svg",
-    type: "Founder · B2B sales product",
-    facts: ["Founder", "AI research agents", "Designed, built and run by me"],
+    type: "My own product · B2B sales",
+    facts: ["AI research agents", "Live product", "Designed, built and run by me"],
     status: "Live",
-    href: "https://growmark-frontend.vercel.app",
+    href: "https://growmark.se",
     featured: true,
     summary: "A sales assistant for B2B teams. Targeting agents find companies that match what you sell and research each one, so sellers know who to call next.",
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB"],
     story: {
-      kicker: "Growmark · Founder",
+      kicker: "Growmark · My own product",
       title: "Growmark",
       sections: [
         { title: "The problem", items: ["Sales teams spend most of the week finding companies and reading up on them", "That leaves little time for talking to customers", "When a deal is lost, nobody records why, so the team never learns"] },
@@ -199,45 +203,46 @@ export const projects: Work[] = [
         "The people do the selling. Growmark never sends an email or makes a call. It does the finding and the reading, and shows its sources, so a seller can open a client page and start the conversation informed.",
         "I own all of it: the product idea, the design system, the public site, the app, the data layer and the operations. It is built with Next.js, React, TypeScript, Tailwind CSS and MongoDB, and runs on Vercel.",
       ],
-      meta: [["Role", "Founder & engineer"], ["Since", "Dec 2026"], ["Plans", "From 950 kr a month"], ["Status", "Live"]],
+      meta: [["Role", "Creator & engineer"], ["Since", "Dec 2026"], ["Plans", "From 950 kr a month"], ["Status", "Live"]],
       tags: ["Product", "Design system", "Next.js", "TypeScript", "MongoDB", "API design", "AI research"],
-      link: { label: "Visit Growmark", href: "https://growmark-frontend.vercel.app" },
+      link: { label: "Visit Growmark", href: "https://growmark.se" },
     },
   },
   {
-    name: "Clarge",
-    banner: { src: "/banners/clarge.webp", credit: "clarge.se" },
-    logo: "/logos/clarge.svg",
-    type: "Founder · Software studio",
-    facts: ["Founder", "Client delivery", "Full-stack"],
-    href: "https://clarge.se",
-    summary: "A Stockholm software studio I founded and ran from 2022 to 2026. It designed, built and ran software for companies.",
-    stack: ["React", "TypeScript", ".NET", "Python", "AWS"],
+    key: "vornify",
+    name: "Vornify",
+    banner: { src: "/banners/vornify.webp", credit: "vornify.se" },
+    logo: "/logos/vornify.svg",
+    type: "My own product · AI app builder",
+    facts: ["AI app builder", "Prompt to web app", "Built and run by me"],
+    status: "Live",
+    href: "https://vornify.se",
+    summary: "An AI app builder, in the same family as Lovable. Describe the web app you want, and the AI builds it for you.",
+    stack: ["Next.js", "TypeScript", "Node.js", "LLMs"],
     story: {
-      kicker: "Clarge · Founder",
-      title: "Clarge",
+      kicker: "Vornify · My own product",
+      title: "Vornify",
       sections: [
-        { title: "How a Clarge engagement ran", items: ["Understand: system context and a first agreed scope", "Plan: milestones, decisions and next actions", "Build: working changes with visible progress", "Continue: documented releases and a clear next step"] },
-        { title: "What clients got", items: ["Elias as the direct contact doing the engineering", "A shared delivery record of context and decisions", "Working demos and up-to-date documentation"] },
+        { title: "What the product does", items: ["You describe the web app you want in plain words", "The AI builds it: user interface, admin panel and the functions behind it", "You get a working web app without writing code"] },
+        { title: "What I own", items: ["Product direction", "Architecture and AI integration", "Infrastructure and operations"] },
       ],
       body: [
-        "Clarge is the software studio I founded and ran in Stockholm from July 2022 to November 2026. We partnered with companies to design, build and run their software.",
-        "I worked directly with clients on the code and systems, from the first technical decisions to production.",
+        "Vornify is an AI app builder, in the same family as Lovable. You describe your idea, and it generates a working web application.",
+        "I handle product, architecture, AI integration, infrastructure and operations.",
       ],
-      meta: [["Role", "Founder"], ["Period", "Jul 2022 – Nov 2026"], ["Web", "clarge.se"]],
-      tags: ["Client delivery", "Architecture", "Full-stack"],
-      link: { label: "Visit clarge.se", href: "https://clarge.se" },
+      meta: [["Role", "Creator & engineer"], ["Status", "Live at vornify.se"]],
+      tags: ["Next.js", "TypeScript", "Node.js", "LLMs", "AI integration", "Architecture"],
+      link: { label: "Visit vornify.se", href: "https://vornify.se" },
     },
   },
 ];
 
-export type Role = { logo?: string; mark?: string; company: string; title: string; period: string; place: string; text: string; story?: Story };
+export type Role = { key: string; logo?: string; mark?: string; company: string; title: string; period: string; place: string; text: string; story?: Story };
 
 export const experience: Role[] = [
-  { logo: "/logos/symetri-icon.svg", company: "Symetri Europe", title: "Senior Software Engineer", period: "Aug 2026 – Nov 2026", place: "Full-time · Solna · Hybrid", text: "Owned the internal user-information system and its codebase, working with the Head of Technology and the CISO." },
-  { logo: "/logos/telia-icon.png", company: "Telia", title: "Lead Software Engineer", period: "Jun 2025 – Aug 2026", place: "Full-time · Solna · On-site", text: "Led engineering on customer-facing portals and services in Broadband Data Mediation, moving them to scalable, containerised deployments." },
-  { logo: "/logos/coredination-icon.svg", company: "Coredination", title: "Software Engineer", period: "Oct 2021 – May 2025", place: "Contract · Sundbyberg · On-site", text: "B2B field service SaaS on serverless AWS, React and GraphQL, including five months of backend integrations for Scania." },
-  { logo: "/logos/clarge.svg", company: "Clarge", title: "Founder", period: "Jul 2022 – Nov 2026", place: "Stockholm", text: "A software studio that designed, built and ran software for companies." },
+  { key: "symetri", logo: "/logos/symetri-icon.svg", company: "Symetri Europe", title: "Senior Software Engineer", period: "Aug 2026 – Nov 2026", place: "Full-time · Solna · Hybrid", text: "Owned the internal user-information system and its codebase, working with the Head of Technology and the CISO." },
+  { key: "telia", logo: "/logos/telia-icon.png", company: "Telia", title: "Lead Software Engineer", period: "Jun 2025 – Aug 2026", place: "Full-time · Solna · On-site", text: "Led engineering on customer-facing portals and services in Broadband Data Mediation, moving them to scalable, containerised deployments." },
+  { key: "coredination", logo: "/logos/coredination-icon.svg", company: "Coredination", title: "Software Engineer", period: "Oct 2021 – May 2025", place: "Contract · Sundbyberg · On-site", text: "B2B field service SaaS on serverless AWS, React and GraphQL, including five months of backend integrations for Scania." },
 ]
 
 export type Level = "Advanced" | "Intermediate";
@@ -262,7 +267,7 @@ export const ai: AiPage[] = [
     points: [
       ["Three languages in depth", "Python, JavaScript and Java are where I think without help."],
       ["Almost any stack", "The fundamentals carry over. AI closes the gap in syntax and tooling, so the stack is rarely what holds me back."],
-      ["Built on it, too", "Growmark, my own product, is built around AI research agents, and my Computer Science studies at KTH focused on AI and machine learning."],
+      ["Built on it, too", "Growmark is built around AI research agents, Vornify is an AI app builder, and my Computer Science studies at KTH focused on AI and machine learning."],
     ],
   },
   {
@@ -281,10 +286,11 @@ export const ai: AiPage[] = [
 ];
 
 
-export type Education = { banner?: Banner; facts?: string[]; logo?: string; mark: string; school: string; what: string; period: string; text: string; meta: [string, string][]; story: Story };
+export type Education = { key: string; banner?: Banner; facts?: string[]; logo?: string; mark: string; school: string; what: string; period: string; text: string; meta: [string, string][]; story: Story };
 
 export const education: Education[] = [
   {
+    key: "kth",
     banner: { src: "/banners/kth.webp", position: "50% 45%", credit: "KTH main building · Photo: Oscar Franzén, public domain" },
     logo: "/logos/kth.svg",
     mark: "KTH",
@@ -310,6 +316,7 @@ export const education: Education[] = [
     },
   },
   {
+    key: "fhs",
     banner: { src: "/banners/fhs.webp", position: "50% 60%", credit: "Försvarshögskolan, Stockholm · Photo: I99pema, CC BY-SA 3.0" },
     logo: "/logos/fhs.svg",
     mark: "FHS",
@@ -368,7 +375,7 @@ export const about = {
 /* The short version, for the person deciding. */
 export const pitch: [string, string][] = [
   ["5+ years in production", "Telecom, construction tech and B2B SaaS at Symetri, Telia and Coredination, including client work for Scania."],
-  ["Founder experience", "I build and run Growmark and founded Clarge, so I own work from the first idea to production."],
+  ["Two products of my own", "I build and run Growmark and Vornify, so I own work from the first idea to production."],
   ["Security-trained", "Security protection training from Försvarshögskolan and MSB, taken for work with highly sensitive data at Telia."],
   ["Available now", "Ready to start immediately. Stockholm: hybrid, on-site or remote."],
 ];
@@ -392,22 +399,22 @@ export const nextRoles: NextRole[] = [
     kicker: "Next · Role 2 of 3",
     why: "I do my best work close to the product and the people using it. Building Growmark taught me to own the whole loop: the problem, the build, the launch and what users do afterwards.",
     proof: [
-      ["Growmark", "Took a product from idea to live, and run it"],
+      ["Growmark & Vornify", "Took two products from idea to live, and run them"],
       ["Telia", "Customer-facing features people rely on every day"],
       ["Coredination", "B2B SaaS for real operational work in the field"],
     ],
     fit: "Product teams where engineers shape what gets built, not just how.",
   },
   {
-    role: "Founding Engineer",
+    role: "AI Engineer",
     kicker: "Next · Role 3 of 3",
-    why: "I've started things from nothing twice. I know the pace, the trade-offs and the responsibility of an early team, and I want to bring that to a startup that is moving fast.",
+    why: "I build products where AI does real work, and I care about the engineering around it: the data, the checks and the operations. I want to do that in a team that ships AI to real users.",
     proof: [
-      ["Growmark", "My own B2B product, from idea to live"],
-      ["Clarge", "Founded and ran a software studio, 2022 to 2026"],
-      ["Scrapathon", "24 hours from idea to pitch with Antler × SSE Business Lab"],
+      ["Growmark", "Targeting agents that find and research companies, and show their sources"],
+      ["Vornify", "An AI app builder: from a described idea to a working web app"],
+      ["KTH", "Computer Science studies focused on AI and machine learning"],
     ],
-    fit: "Early, fast-growing teams that ship weekly and talk to users.",
+    fit: "Product teams building with agents and language models.",
   },
 ];
 
