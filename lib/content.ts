@@ -49,10 +49,10 @@ export type Slide = { src: string; alt: string; position?: string; mobilePositio
 
 export const slides: Slide[] = [
   {
-    src: "/images/portrait-message.webp",
-    alt: "Elias Luzwehimana in a black hoodie in a Stockholm office, beside a framed poster that says Stay curious.",
+    src: "/images/portrait.webp",
+    alt: "Elias Luzwehimana in a black hoodie in a Stockholm office",
     position: "50% 8%",
-    mobilePosition: "93% 20%",
+    mobilePosition: "50% 20%",
     label: "Day to day",
     caption: "Building platform, product and AI software in Stockholm.",
     story: {

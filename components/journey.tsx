@@ -10,11 +10,10 @@ import { SafeImg } from "./safe-img";
 
 
 const STACK_PAGES = [stack.slice(0, 3), stack.slice(3)];
-type ChapterId = "hero" | "story" | "photos" | "experience" | "work" | "education" | "projects" | "stack" | "ai" | "method" | "about" | "next" | "contact";
+type ChapterId = "hero" | "story" | "experience" | "work" | "education" | "projects" | "stack" | "ai" | "method" | "about" | "next" | "contact";
 const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "hero", label: "Start", count: 1 },
   { id: "story", label: "My story", count: 1 },
-  { id: "photos", label: "Moments", count: 1 },
   { id: "experience", label: "Experience", count: 1 },
   { id: "work", label: "Work", count: work.length },
   { id: "education", label: "Studies", count: education.length },
@@ -22,7 +21,7 @@ const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "stack", label: "Skills & stack", count: STACK_PAGES.length },
   { id: "ai", label: "AI", count: ai.length },
   { id: "method", label: "How I work", count: method.length },
-  { id: "about", label: "About me", count: 1 },
+  { id: "about", label: "About me", count: 2 },
   { id: "next", label: "What's next", count: nextRoles.length + 1 },
   { id: "contact", label: "Contact", count: 1 },
 ];
@@ -270,9 +269,10 @@ const MethodChapter = memo(function MethodChapter({ k, d }: { k: number; d: numb
   );
 });
 
-const AboutChapter = memo(function AboutChapter() {
+const AboutChapter = memo(function AboutChapter({ k, d, active, near }: { k: number; d: number; active: boolean; near: boolean }) {
   return (
-    <article className="item item-page item-about">
+    <>
+    <article className="item item-page item-about" style={itemStyle(0, k, d)} aria-hidden={k !== 0} inert={k !== 0}>
       <div className="item-main">
         <p className="eyebrow">{about.kicker}</p>
         <h2>{about.title}</h2>
@@ -283,6 +283,8 @@ const AboutChapter = memo(function AboutChapter() {
         {about.points.map(([t, v]) => <div key={t}><h4>{t}</h4><p>{v}</p></div>)}
       </aside>
     </article>
+    <Album style={itemStyle(1, k, d)} active={active && k === 1} near={near} />
+    </>
   );
 });
 
@@ -523,13 +525,12 @@ export function Journey() {
           {c.id !== "hero" && c.id !== "contact" && <div className="splash" aria-hidden><i /><i /><i /></div>}
           {c.id === "hero" && <Hero active={ci === 0} onStart={startStory} />}
           {c.id === "story" && <StoryChapter />}
-          {c.id === "photos" && <Album active={i === ci} near={Math.abs(i - ci) <= 1} />}
           {c.id === "work" && <WorkChapter k={itemIndex(i)} d={0} items={content.work} prefix="work" />}
           {c.id === "projects" && <WorkChapter k={itemIndex(i)} d={0} items={content.projects} prefix="project" />}
           {c.id === "education" && <EducationChapter k={itemIndex(i)} d={0} />}
           {c.id === "method" && <MethodChapter k={itemIndex(i)} d={0} />}
           {c.id === "ai" && <AiChapter k={itemIndex(i)} d={0} />}
-          {c.id === "about" && <AboutChapter />}
+          {c.id === "about" && <AboutChapter k={itemIndex(i)} d={0} active={i === ci} near={Math.abs(i - ci) <= 1} />}
           {c.id === "experience" && <ExperienceChapter />}
           {c.id === "next" && <NextChapter k={itemIndex(i)} d={0} />}
           {c.id === "stack" && <StackChapter k={itemIndex(i)} d={0} />}

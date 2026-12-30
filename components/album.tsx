@@ -1,6 +1,6 @@
 "use client";
 import { memo, useEffect, useRef, useState } from "react";
-import { joy, moments, type Moment } from "@/lib/moments";
+import { moments, type Moment } from "@/lib/moments";
 
 /* How far a photo grows when it is picked up, so that every photo ends up about as large. */
 const grown = (m: Moment, width: number, wide: number, tall: number) => (m.ratio > 1.2 ? wide : tall * Math.min(1, m.ratio / 0.75)) / width;
@@ -8,11 +8,11 @@ const grown = (m: Moment, width: number, wide: number, tall: number) => (m.ratio
 /* Photos dealt onto a table. Nothing to do and nothing to wait for: they land in about a second,
    lean towards the pointer, and one that is tapped comes up close. */
 /* eslint-disable @next/next/no-img-element */
-export const Album = memo(function Album({ active, near }: { active: boolean; near: boolean }) {
+export const Album = memo(function Album({ active, near, style }: { active: boolean; near: boolean; style?: React.CSSProperties }) {
   const [up, setUp] = useState<string | null>(null);
   const table = useRef<HTMLDivElement>(null);
 
-  /* The photos load when the page before is read, not with the first page. */
+  /* The photos load when a nearby page is read, not with the first page. */
   const [load, setLoad] = useState(false);
   useEffect(() => { if (near) setLoad(true); }, [near]);
   useEffect(() => { if (!active) setUp(null); }, [active]);
@@ -38,7 +38,7 @@ export const Album = memo(function Album({ active, near }: { active: boolean; ne
   }, [active]);
 
   return (
-    <article className="item item-page item-album" data-up={up !== null}>
+    <article className="item item-page item-album" aria-label="Photos" style={style} aria-hidden={!active} inert={!active} data-up={up !== null}>
       <div className="table" ref={table}>
         {moments.map((m, i) => (
           <button
@@ -47,13 +47,13 @@ export const Album = memo(function Album({ active, near }: { active: boolean; ne
             style={{
               "--wx": m.wide[0], "--wy": m.wide[1], "--ww": m.wide[2], "--wr": `${m.wide[3]}deg`, "--ws": grown(m, m.wide[2], 88, 58).toFixed(3),
               "--tx": m.tall[0], "--ty": m.tall[1], "--tw": m.tall[2], "--tr": `${m.tall[3]}deg`, "--ts": grown(m, m.tall[2], 92, 80).toFixed(3),
-              "--level": `${m.level ?? 0}deg`, "--deep": m.z, "--ratio": m.ratio, "--i": i, zIndex: up === m.id ? 30 : m.z,
+              "--deep": m.z, "--ratio": m.ratio, "--i": i, zIndex: up === m.id ? 30 : m.z,
             } as React.CSSProperties}
           >
-            {load && <img src={`/images/moments/${m.id}.webp`} alt="" draggable={false} decoding="async" />}
+            {load && <img src={`/images/gallery/${m.id}.webp`} alt="" draggable={false} decoding="async" />}
           </button>
         ))}
-        <h2 className="joy"><span>{joy[0]}</span> <em>{joy[1]}</em> <span>{joy[2]}</span></h2>
+        <div className="scrim" aria-hidden />
       </div>
     </article>
   );
