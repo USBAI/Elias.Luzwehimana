@@ -104,19 +104,60 @@ function Words({ text, from = 0, gap = 0.07 }: { text: string; from?: number; ga
   return <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="word" style={{ animationDelay: `${(from + i * gap).toFixed(2)}s` }}>{w}</span></Fragment>)}</>;
 }
 
+const SLIDE_MS = 6000;
 const Hero = memo(function Hero({ active, onStart, onNext }: { active: boolean; onStart: () => void; onNext: () => void }) {
-  const [photo] = slides;
+  const { open, isOpen } = useStory();
+  const [index, setIndex] = useState(0);
+  const [hold, setHold] = useState(false);
+  const [reduce, setReduce] = useState(false);
+  const startX = useRef<number | null>(null);
+  const count = slides.length, slide = slides[index];
+  const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
+  useEffect(() => { setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  useEffect(() => { if (!isOpen) setHold(false); }, [isOpen, active]);
+  useEffect(() => {
+    if (!active || isOpen || hold || reduce) return;
+    const id = setTimeout(() => go(index + 1), SLIDE_MS);
+    return () => clearTimeout(id);
+  }, [index, active, isOpen, hold, reduce, go]);
+  /* The photos wait while someone points at or tabs to the links. Anywhere else they keep moving. */
+  const wait = { onMouseEnter: () => setHold(true), onMouseLeave: () => setHold(false), onFocus: () => setHold(true), onBlur: () => setHold(false) };
+
   return (
-    <div className="hero" data-active={active}>
-      <div className="hero-frame">
-        <SafeImg src={photo.src} alt={photo.alt} draggable={false} style={{ "--pos": photo.position, "--pos-m": photo.mobilePosition } as React.CSSProperties} fetchPriority="high" />
+    <div className="hero" data-active={active} data-first={index === 0}
+      onPointerDown={(e) => { startX.current = e.clientX; }}
+      onPointerUp={(e) => {
+        if (startX.current === null) return;
+        const dx = e.clientX - startX.current; startX.current = null;
+        if (Math.abs(dx) > 45) go(index + (dx < 0 ? 1 : -1));
+      }}>
+      <div className="hero-strip" style={{ transform: `translateX(-${index * 100}%)` }}>
+        {slides.map((s, i) => (
+          <div className="hero-frame" key={s.src} data-active={i === index} aria-hidden={i !== index}>
+            <SafeImg src={s.src} alt={s.alt} draggable={false} style={{ "--pos": s.position ?? "50% 50%", "--pos-m": s.mobilePosition ?? s.position ?? "50% 50%" } as React.CSSProperties} fetchPriority={i === 0 ? "high" : "low"} />
+          </div>
+        ))}
       </div>
       <div className="hero-shade" aria-hidden />
       <div className="hero-copy">
         <h1 className="hero-name"><Words text={intro.hello} from={0.3} gap={0.16} /> <em><Words text={intro.name} from={0.75} /></em></h1>
-        <p className="hero-hello"><Words text={intro.text} from={1.2} gap={0.055} /></p>
+        {/* The other photos are full of people: the long line steps aside for them */}
+        <div className="hero-hello"><p><Words text={intro.text} from={1.2} gap={0.055} /></p></div>
         <p className="hero-line">Elias Luzwehimana&nbsp;· Senior&nbsp;engineer&nbsp;· AI&nbsp;&amp;&nbsp;product&nbsp;· Stockholm</p>
-        <div className="hero-caption"><button onClick={onNext}>What I’m looking for <i aria-hidden>→</i></button></div>
+        <div className="hero-caption" {...wait}>
+          <span>{pad(index + 1)} / {pad(count)}</span>
+          <b key={slide.label}>{slide.label}</b>
+          {index === 0
+            ? <button onClick={onNext}>What I’m looking for <i aria-hidden>→</i></button>
+            : <button onClick={() => open(`moment-${slide.label}`)}>Read more <i aria-hidden>→</i></button>}
+        </div>
+      </div>
+      <div className="hero-dots" {...wait}>
+        {slides.map((s, i) => (
+          <button key={s.src} aria-label={`Show ${s.label}`} aria-current={i === index} data-active={i === index} onClick={() => go(i)}>
+            <i style={{ animationDuration: hold || reduce ? "0s" : `${SLIDE_MS}ms` }} key={i === index ? `a${index}` : "x"} />
+          </button>
+        ))}
       </div>
       <button className="hero-start" onClick={onStart}>My story <span aria-hidden>↓</span></button>
     </div>
@@ -461,7 +502,7 @@ export function Journey() {
       if (blocked.current || touchTurned) return;
       const y = e.touches[0].clientY, dy = touchY - y;
       touchY = y;
-      // A sideways swipe (the skills cards) never turns the page.
+      // A sideways swipe (the skills cards, the hero photos) never turns the page.
       const x = e.touches[0].clientX; sideways += Math.abs(touchX - x); touchX = x;
       if (!dy || sideways > Math.abs(touchSum + dy) * 1.2 + 10) return;
       // Long pages scroll natively. A swipe that scrolled a page never also turns it: the next one does.

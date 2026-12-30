@@ -78,6 +78,39 @@ export const slides: Slide[] = [
       meta: [["Based in", "Stockholm"], ["Focus", "Product & platform engineering"], ["Open to", "Hybrid, on-site or remote"]],
     },
   },
+  {
+    src: "/images/scrapathon.webp",
+    alt: "Group photo of builders at the Antler × SSE Business Lab Scrapathon",
+    position: "50% 50%",
+    logos: [{ src: "/logos/antler.svg", name: "Antler" }, { src: "/logos/sse.svg", name: "SSE Business Lab" }],
+    label: "Scrapathon",
+    caption: "Antler × SSE Business Lab. 40 builders, 24 hours.",
+    story: {
+      kicker: "Builder community",
+      title: "Scrapathon",
+      body: [
+        "A 24-hour build-and-pitch event in Stockholm with 40 builders, run by Antler and SSE Business Lab with support from Anthropic, Google Cloud and Lovable.",
+      ],
+      meta: [["Format", "24-hour build"], ["Hosts", "Antler × SSE Business Lab"], ["Partners", "Anthropic, Google Cloud, Lovable"]],
+    },
+  },
+  {
+    src: "/images/dais.webp",
+    alt: "Elias in conversation at a Data & AI Stockholm community evening",
+    position: "50% 62%",
+    mobilePosition: "80% 60%",
+    logos: [{ src: "/logos/dais.png", name: "Data & AI Stockholm" }],
+    label: "Data & AI Stockholm",
+    caption: "DAIS Fest with the Stockholm data and AI community.",
+    story: {
+      kicker: "Community",
+      title: "DAIS Fest",
+      body: [
+        "An evening with the Data & AI Stockholm community: founders, researchers and engineers working with data and AI in the city.",
+      ],
+      meta: [["Community", "Data & AI Stockholm"], ["Event", "DAIS Fest"]],
+    },
+  },
 ];
 
 
