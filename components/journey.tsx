@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from "react";
-import { about, ai, education, intro, method, nextRoles, nextTeam, origin, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
+import { about, ai, education, intro, method, origin, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
 import { Album } from "./album";
 import { track } from "./clarity";
 import { useContent } from "./content-provider";
@@ -22,11 +22,12 @@ const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "ai", label: "AI", count: ai.length },
   { id: "method", label: "How I work", count: method.length },
   { id: "about", label: "About me", count: 2 },
-  { id: "next", label: "What's next", count: nextRoles.length + 1 },
+  { id: "next", label: "What's next", count: 1 },
   { id: "contact", label: "Contact", count: 1 },
 ];
 const STEPS = CHAPTERS.flatMap((c, ci) => Array.from({ length: c.count }, (_, k) => ({ ci, k })));
 const firstStep = (ci: number) => STEPS.findIndex((s) => s.ci === ci);
+const NEXT_STEP = firstStep(CHAPTERS.findIndex((c) => c.id === "next"));
 const pad = (n: number) => String(n).padStart(2, "0");
 const state = (i: number, cur: number) => (i < cur ? "past" : i === cur ? "current" : "future");
 
@@ -103,8 +104,7 @@ function Words({ text, from = 0, gap = 0.07 }: { text: string; from?: number; ga
   return <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="word" style={{ animationDelay: `${(from + i * gap).toFixed(2)}s` }}>{w}</span></Fragment>)}</>;
 }
 
-const Hero = memo(function Hero({ active, onStart }: { active: boolean; onStart: () => void }) {
-  const { open } = useStory();
+const Hero = memo(function Hero({ active, onStart, onNext }: { active: boolean; onStart: () => void; onNext: () => void }) {
   const [photo] = slides;
   return (
     <div className="hero" data-active={active}>
@@ -116,7 +116,7 @@ const Hero = memo(function Hero({ active, onStart }: { active: boolean; onStart:
         <h1 className="hero-name"><Words text={intro.hello} from={0.3} gap={0.16} /> <em><Words text={intro.name} from={0.75} /></em></h1>
         <p className="hero-hello"><Words text={intro.text} from={1.2} gap={0.055} /></p>
         <p className="hero-line">Elias Luzwehimana&nbsp;· Senior&nbsp;engineer&nbsp;· AI&nbsp;&amp;&nbsp;product&nbsp;· Stockholm</p>
-        <div className="hero-caption"><button onClick={() => open(`moment-${photo.label}`)}>What I’m looking for <i aria-hidden>→</i></button></div>
+        <div className="hero-caption"><button onClick={onNext}>What I’m looking for <i aria-hidden>→</i></button></div>
       </div>
       <button className="hero-start" onClick={onStart}>My story <span aria-hidden>↓</span></button>
     </div>
@@ -313,36 +313,20 @@ const AiChapter = memo(function AiChapter({ k, d }: { k: number; d: number }) {
   );
 });
 
-const NextChapter = memo(function NextChapter({ k, d }: { k: number; d: number }) {
-  const total = nextRoles.length;
+const NextChapter = memo(function NextChapter() {
+  const { next } = useContent();
   return (
-    <>
-      {nextRoles.map((r, j) => (
-        <article key={r.role} className="item item-page item-next" style={itemStyle(j, k, d)} aria-hidden={j !== k} inert={j !== k}>
-          <div className="item-main">
-            <p className="next-kicker"><b>{pad(j + 1)} / {pad(total)}</b>What I’m looking for next</p>
-            <h2>{r.role}</h2>
-            <p className="next-why">{r.why}</p>
-            <p className="next-fit"><b>Best fit</b>{r.fit}</p>
-          </div>
-          <aside className="next-proof">
-            <p className="card-label">Why you can believe it</p>
-            {r.proof.map(([where, what], n) => <div key={where}><i>{pad(n + 1)}</i><h4>{where}</h4><p>{what}</p></div>)}
-          </aside>
-        </article>
-      ))}
-      <article className="item item-page item-next" style={itemStyle(total, k, d)} aria-hidden={k !== total} inert={k !== total}>
-        <div className="item-main">
-          <p className="next-kicker"><b>In short</b>What I’m looking for next</p>
-          <h2>{nextTeam.title}</h2>
-          <p className="next-why">Senior Engineer, Product Engineer or AI Engineer, in a team where engineers own outcomes.</p>
-        </div>
-        <aside className="next-proof">
-          <p className="card-label">Where</p>
-          {nextTeam.points.map(([t, v], n) => <div key={t}><i>{pad(n + 1)}</i><h4>{t}</h4><p>{v}</p></div>)}
-        </aside>
-      </article>
-    </>
+    <article className="item item-page item-next">
+      <div className="item-main">
+        <p className="next-kicker">What I’m looking for next</p>
+        <h2>{next.title}</h2>
+        <p className="next-why">{next.why}</p>
+      </div>
+      <aside className="next-proof">
+        <p className="card-label">{next.label}</p>
+        {next.points.map(([t, v], n) => <div key={n}><i>{pad(n + 1)}</i><h4>{t}</h4><p>{v}</p></div>)}
+      </aside>
+    </article>
   );
 });
 
@@ -515,6 +499,9 @@ export function Journey() {
   }, [step]);
 
   const startStory = useCallback(() => { stepRef.current = 1; setStep(1); }, []);
+  const showNext = useCallback(() => { jumped.current = true; stepRef.current = NEXT_STEP; setStep(NEXT_STEP); }, []);
+  /* A link that ends in #next opens on "What I’m looking for next". */
+  useEffect(() => { if (location.hash === "#next") showNext(); }, [showNext]);
 
   const itemIndex = (i: number) => (i === ci ? k : i < ci ? CHAPTERS[i].count - 1 : 0);
 
@@ -523,7 +510,7 @@ export function Journey() {
       {CHAPTERS.map((c, i) => (
         <section key={c.id} className={`chapter chapter-${c.id}`} data-state={state(i, ci)} data-near={Math.abs(i - ci) <= 1} aria-hidden={i !== ci} inert={i !== ci || isOpen} aria-label={c.label}>
           {c.id !== "hero" && c.id !== "contact" && <div className="splash" aria-hidden><i /><i /><i /></div>}
-          {c.id === "hero" && <Hero active={ci === 0} onStart={startStory} />}
+          {c.id === "hero" && <Hero active={ci === 0} onStart={startStory} onNext={showNext} />}
           {c.id === "story" && <StoryChapter />}
           {c.id === "work" && <WorkChapter k={itemIndex(i)} d={0} items={content.work} prefix="work" />}
           {c.id === "projects" && <WorkChapter k={itemIndex(i)} d={0} items={content.projects} prefix="project" />}
@@ -532,7 +519,7 @@ export function Journey() {
           {c.id === "ai" && <AiChapter k={itemIndex(i)} d={0} />}
           {c.id === "about" && <AboutChapter k={itemIndex(i)} d={0} active={i === ci} near={Math.abs(i - ci) <= 1} />}
           {c.id === "experience" && <ExperienceChapter />}
-          {c.id === "next" && <NextChapter k={itemIndex(i)} d={0} />}
+          {c.id === "next" && <NextChapter />}
           {c.id === "stack" && <StackChapter k={itemIndex(i)} d={0} />}
           {c.id === "contact" && <ContactChapter />}
         </section>

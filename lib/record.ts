@@ -43,7 +43,12 @@ const covers = (allowed: readonly string[], item: string) => {
 };
 
 export type Edit = { summary?: string; bullets?: string[]; tech?: string[] };
+/* "What I’m looking for next", written for one job. It is about their team, so it may name what they work with.
+   It is a wish, never a claim: nextNotes() points out technologies that are not in the record. */
+export type NextEdit = { title?: string; why?: string; label?: string; points?: [string, string][] };
+export const NEXT_MAX = { title: 60, why: 320, label: 40, points: 3, name: 40, text: 150 } as const;
 export type VersionData = {
+  next?: NextEdit;
   /* Summaries and bullets change the company page only. The CV takes just "tech" from here. */
   places?: Partial<Record<Place, Edit>>;
   /* The Core skills on the CV, most relevant first. At most eight: a long list reads as a warning sign.
@@ -53,13 +58,26 @@ export type VersionData = {
 
 const isText = (v: unknown, max: number) => v === undefined || (typeof v === "string" && v.length <= max);
 const isList = (v: unknown, n: number, max: number) => v === undefined || (Array.isArray(v) && v.length <= n && v.every((x) => typeof x === "string" && !!x.trim() && x.length <= max));
-const KEYS = ["places", "skills", "learning"];
+const KEYS = ["next", "places", "skills", "learning"];
+const isNext = (v: unknown) => {
+  if (v === undefined) return true;
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  const n = v as Record<string, unknown>;
+  return Object.keys(n).every((k) => ["title", "why", "label", "points"].includes(k)) && isText(n.title, NEXT_MAX.title) && isText(n.why, NEXT_MAX.why) && isText(n.label, NEXT_MAX.label)
+    && (n.points === undefined || (Array.isArray(n.points) && n.points.length <= NEXT_MAX.points && n.points.every((p) => isList(p, 2, NEXT_MAX.text) && p?.length === 2 && p[0].length <= NEXT_MAX.name)));
+};
+/* Technologies this page names that are not in the record. Allowed, but they must read as something to look forward to. */
+export const nextNotes = (n: NextEdit = {}) => {
+  const real: string[] = [...Object.values(PLACES).flatMap((p) => [...p.tech] as string[]), ...KNOWN];
+  return techIn([n.title, n.why, ...(n.points ?? []).flat()].filter(Boolean).join("\n")).filter((t) => !real.includes(t));
+};
 
 /* Everything wrong with a version, in plain words. An empty list means it may be saved. */
 export function checkVersion(data: unknown): string[] {
   if (!data || typeof data !== "object" || Array.isArray(data)) return ["The version must be an object."];
   const d = data as VersionData, errors: string[] = [];
   for (const k of Object.keys(d)) if (!KEYS.includes(k)) errors.push(`"${k}" cannot be changed in a version.`);
+  if (!isNext(d.next)) errors.push("What I’m looking for next: a text is too long, or a point is missing its heading or text.");
   if (!isList(d.skills, 8, 40) || !isList(d.learning, 8, 40)) return [...errors, "A field has the wrong shape or is too long."];
   if (d.places !== undefined && (!d.places || typeof d.places !== "object" || Array.isArray(d.places))) return [...errors, "\"places\" must be an object."];
 

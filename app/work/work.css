@@ -732,3 +732,9 @@ i[data-tone=ink]{background:var(--ink)}i[data-tone=lime]{background:var(--lime);
 .w-version-links a{text-decoration:underline;text-underline-offset:3px}
 .w-gaps{display:flex;flex-direction:column;gap:3px;margin-top:12px;font-size:13px}
 .w-gaps b{font-weight:600}
+/* "What I'm looking for next", per job */
+.w-next-for{padding:0 24px 4px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.w-next-point{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.w-next-point legend{padding:0 0 6px;font-size:12.5px;color:var(--muted)}
+.w-next-note{font-size:13px;line-height:1.5;padding:10px 14px;border-radius:14px;background:var(--warm)}
+.w-versions .w-card-foot{flex-wrap:wrap;justify-content:flex-start}.w-versions .w-card-foot select{max-width:100%}

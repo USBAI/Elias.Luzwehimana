@@ -409,49 +409,16 @@ export const pitch: [string, string][] = [
   ["Available now", "Ready to start immediately. Stockholm: hybrid, on\u2060-\u2060site or remote."],
 ];
 
-/* What I’m looking for next: the roles, why, and the evidence behind each. */
-export type NextRole = { role: string; kicker: string; why: string; proof: [string, string][]; fit: string };
-export const nextRoles: NextRole[] = [
-  {
-    role: "Senior Engineer",
-    kicker: "Next · Role 1 of 3",
-    why: "I’ve spent more than five years shipping production systems. The next step is owning bigger parts of a system end to end, setting technical direction and raising the bar for the people around me.",
-    proof: [
-      ["Telia", "Lead Software Engineer on broadband data mediation portals"],
-      ["Symetri", "Owned a security-critical user-information system with the CISO"],
-      ["Coredination", "3 years 8 months across frontend, backend and serverless AWS"],
-    ],
-    fit: "Teams with production systems at scale, where ownership is expected.",
-  },
-  {
-    role: "Product Engineer",
-    kicker: "Next · Role 2 of 3",
-    why: "I do my best work close to the product and the people using it. Building Growmark taught me to own the whole loop: the problem, the build, the launch and what users do afterwards.",
-    proof: [
-      ["Growmark & Vornify", "Took two products from idea to live, and run them"],
-      ["Telia", "Customer-facing features people rely on every day"],
-      ["Coredination", "B2B SaaS for real operational work in the field"],
-    ],
-    fit: "Product teams where engineers shape what gets built, not just how.",
-  },
-  {
-    role: "AI Engineer",
-    kicker: "Next · Role 3 of 3",
-    why: "I build products where AI does real work, and I care about the engineering around it: the data, the checks and the operations. I want to do that in a team that ships AI to real users.",
-    proof: [
-      ["Growmark", "Targeting agents that find and research companies, and show their sources"],
-      ["Vornify", "An AI app builder: from a described idea to a working web app"],
-      ["KTH", "Computer Science studies focused on AI and machine learning"],
-    ],
-    fit: "Product teams building with agents and language models.",
-  },
-];
-
-export const nextTeam = {
+/* What I’m looking for next: one page. This is the text of the main portfolio. Each job gets its own words
+   for this page in /work → Versions, about that team and how they work. */
+export type Next = { title: string; why: string; label: string; points: [string, string][] };
+export const next: Next = {
   title: "Where I’ll do my best work",
+  why: "Senior Engineer, Product Engineer or AI Engineer, in a team where engineers own outcomes.",
+  label: "Where",
   points: [
     ["Fast-growing startups", "Small teams with clear goals, real ownership and short paths from idea to production."],
     ["Big tech", "Teams that care about engineering quality and systems used by a lot of people."],
     ["Stockholm or remote", "Hybrid, on-site or fully remote, from the first week."],
-  ] as [string, string][],
+  ],
 };
