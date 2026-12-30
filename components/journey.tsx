@@ -4,6 +4,7 @@ import { about, ai, education, intro, method, origin, person, pitch, projects, s
 import { Album } from "./album";
 import { track } from "./clarity";
 import { useContent } from "./content-provider";
+import { Globe } from "./globe";
 import { useStory } from "./story";
 import { Logo } from "./logo";
 import { SafeImg } from "./safe-img";
@@ -164,8 +165,8 @@ const Hero = memo(function Hero({ active, onStart, onNext }: { active: boolean; 
   );
 });
 
-/* Where I come from: three places at their true positions, and the way between them. */
-const StoryChapter = memo(function StoryChapter() {
+/* Where I come from: three countries on a globe, and the way between them. */
+const StoryChapter = memo(function StoryChapter({ active, near }: { active: boolean; near: boolean }) {
   return (
     <article className="item item-page item-story">
       <div className="item-main">
@@ -173,19 +174,8 @@ const StoryChapter = memo(function StoryChapter() {
         <h2>{origin.title.map((l, i) => <span className="story-line" key={l}><Words text={l} from={0.35 + i * 0.4} gap={0.1} /></span>)}</h2>
         {origin.lines.map((l, i) => <p className="story-text" key={l} style={{ animationDelay: `${1.3 + i * 0.45}s` }}>{l}</p>)}
         <p className="story-welcome" style={{ animationDelay: "2.8s" }}>{origin.welcome}</p>
-        <ul className="story-route" style={{ animationDelay: "3s" }}>{origin.places.map(([, , name]) => <li key={name}>{name}</li>)}</ul>
       </div>
-      <svg className="story-map" viewBox="0 0 420 620" aria-hidden>
-        <path className="equator" d="M20 395H400" /><text className="map-small" x="20" y="386">Equator</text>
-        <path className="way" pathLength={1} d="M274 431C300 480 290 535 239 572" style={{ animationDelay: ".9s" }} />
-        <path className="way way-long" pathLength={1} d="M239 572C60 470 20 190 127 48" style={{ animationDelay: "1.7s" }} />
-        {origin.places.map(([x, y, name, note], i) => (
-          <g key={name} className="map-place" style={{ animationDelay: `${[0.6, 1.6, 3.2][i]}s` }}>
-            <circle className="halo" cx={x} cy={y} r="13" /><circle cx={x} cy={y} r="5" />
-            <text x={x + 24} y={y - 2}>{name}</text><text className="map-small" x={x + 24} y={y + 17}>{note}</text>
-          </g>
-        ))}
-      </svg>
+      <Globe places={origin.places} active={active} near={near} />
     </article>
   );
 });
@@ -552,7 +542,7 @@ export function Journey() {
         <section key={c.id} className={`chapter chapter-${c.id}`} data-state={state(i, ci)} data-near={Math.abs(i - ci) <= 1} aria-hidden={i !== ci} inert={i !== ci || isOpen} aria-label={c.label}>
           {c.id !== "hero" && c.id !== "contact" && <div className="splash" aria-hidden><i /><i /><i /></div>}
           {c.id === "hero" && <Hero active={ci === 0} onStart={startStory} onNext={showNext} />}
-          {c.id === "story" && <StoryChapter />}
+          {c.id === "story" && <StoryChapter active={i === ci} near={Math.abs(i - ci) <= 1} />}
           {c.id === "work" && <WorkChapter k={itemIndex(i)} d={0} items={content.work} prefix="work" />}
           {c.id === "projects" && <WorkChapter k={itemIndex(i)} d={0} items={content.projects} prefix="project" />}
           {c.id === "education" && <EducationChapter k={itemIndex(i)} d={0} />}

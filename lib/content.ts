@@ -1,3 +1,4 @@
+import type { GlobePlace } from "./globe";
 /* An agent engine, explained step by step. "split": several agents side by side. "back": work can be returned. "stop": a person decides. */
 export type Engine = {
   status: string; title: string; lead: string;
@@ -49,8 +50,13 @@ export const origin = {
     "I find it so much fun that I do it in my free time, to find and discover joy.",
   ],
   welcome: "Welcome to my work.",
-  /* x and y on the map, name, note */
-  places: [[274, 431, "Tanzania", "Born"], [239, 572, "Durban", "Raised"], [127, 48, "Stockholm", "Now"]] as [number, number, string, string][],
+  /* The countries marked on the globe: the ISO number of the country, longitude and latitude of the mark,
+     and how far the name moves right to clear the country, as a part of the globe's radius. */
+  places: [
+    { country: "834", at: [34.8, -6.3], name: "Tanzania", note: "Born", gap: 0.05 },
+    { country: "710", at: [31.02, -29.86], name: "South Africa", note: "Raised in Durban" },
+    { country: "752", at: [18.07, 59.33], name: "Sweden", note: "Stockholm, now" },
+  ] as GlobePlace[],
 };
 
 export type Slide = { src: string; alt: string; position?: string; mobilePosition?: string; logos?: { src: string; name: string }[]; label: string; caption: string; story: Story };
