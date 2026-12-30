@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { suggestionsFor } from "@/lib/entries";
 import { useContent } from "./content-provider";
+import { Engine } from "./engine";
 import { Logo } from "./logo";
 import { SafeImg } from "./safe-img";
 
@@ -132,6 +133,8 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
                   ))}
                 </div>
               )}
+
+              {s.engine && <Engine data={s.engine} />}
 
               <section className="room-suggest">
                 <p className="room-side-label">You might also like</p>

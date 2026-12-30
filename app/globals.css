@@ -696,3 +696,31 @@ h1,h2,h3,h4,p,figure,dl,dd{margin:0}
 }
 .chapter.chapter-about:has(.item-album[aria-hidden=false]):after{display:none}
 @media(prefers-reduced-motion:reduce){.print,.scrim{transition:none}}
+
+/* The agent engine in a project's full story: a run drawn as one line, on dark. */
+.engine{margin-top:clamp(56px,7vw,104px);padding:clamp(34px,5.4vw,84px) clamp(22px,5.4vw,84px);border-radius:clamp(22px,2.4vw,34px);background:#141712;color:#fff}
+.engine header{max-width:760px}
+.engine-status{display:inline-block;font-size:13px;line-height:1.4;color:var(--lime);margin:0 0 18px}
+.engine h3{font:400 clamp(38px,5vw,76px)/1 var(--serif);letter-spacing:-.02em;margin:0}
+.engine-lead{font-size:clamp(17px,1.3vw,20px);line-height:1.6;color:#dfe3d4;margin:22px 0 0;max-width:640px}
+.engine-run{list-style:none;padding:0;margin:clamp(36px,4.6vw,68px) 0 0}
+.engine-run li{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:clamp(14px,2.4vw,40px)}
+.engine-run li>div{padding:0 0 clamp(34px,3.6vw,54px);max-width:620px}
+.engine-line{position:absolute;left:0;top:14px;width:64px;height:100%;overflow:visible}
+.engine-run li:last-child .engine-line{display:none}
+.engine-line path{fill:none;stroke:#ffffff3d;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.engine-line .engine-back{stroke:var(--lime);stroke-dasharray:3 5}
+.engine-run li[data-shape=split] .engine-line path{stroke:var(--lime)}
+.engine-dot{position:relative;justify-self:center;width:13px;height:13px;margin-top:8px;border-radius:50%;background:#141712;border:1.5px solid #fff}
+.engine-run li[data-who=AI] .engine-dot{background:var(--lime);border-color:var(--lime)}
+.engine-run li[data-shape=stop] .engine-dot{width:25px;height:25px;margin-top:2px;background:#fff;box-shadow:0 0 0 7px #ffffff24}
+.engine-who{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;line-height:1.5;color:#aab19f;margin:4px 0 6px}
+.engine-run li[data-who=AI] .engine-who{color:var(--lime)}
+.engine-who em{font-style:normal;color:#dfe3d4}
+.engine-run h4{font:400 clamp(27px,2.5vw,38px)/1.08 var(--serif);margin:0 0 8px}
+.engine-run li>div>p:last-child{color:#c9cebd;margin:0;font-size:16px;line-height:1.6}
+.engine-why{border-top:1px solid #ffffff24;padding-top:clamp(28px,3vw,44px)}
+.engine-why h4{font:400 clamp(27px,2.5vw,38px)/1.1 var(--serif);margin:0 0 22px}
+.engine-why dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px clamp(22px,3vw,48px);margin:0}
+.engine-why dt{font-weight:600;margin-bottom:5px}.engine-why dd{margin:0;color:#c9cebd;font-size:15.5px}
+@media(max-width:760px){.engine-run li{grid-template-columns:36px minmax(0,1fr)}.engine-line{width:36px}.engine-why dl{grid-template-columns:1fr}}

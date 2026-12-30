@@ -1,4 +1,12 @@
+/* An agent engine, explained step by step. "split": several agents side by side. "back": work can be returned. "stop": a person decides. */
+export type Engine = {
+  status: string; title: string; lead: string;
+  steps: { who: "AI" | "Code" | "A person"; title: string; text: string; note?: string; shape?: "split" | "back" | "stop" }[];
+  why: { title: string; items: [string, string][] };
+};
+
 export type Story = {
+  engine?: Engine;
   kicker: string;
   title: string;
   body: string[];
@@ -178,6 +186,22 @@ export const projects: Work[] = [
     stack: ["AI agents", "Claude Code", "Next.js", "TypeScript", "MongoDB"],
     story: {
       kicker: "Growmark · My own product",
+      engine: {
+        status: "The next engine · Built and in testing, not live yet",
+        title: "From one brief to a client worth calling.",
+        lead: "I am moving the research into a graph of agents, built with LangGraph. The AI reads and judges. Plain code checks the evidence and sets the scores. A person has the last word.",
+        steps: [
+          { who: "AI", title: "Understand", text: "It reads what the customer sells and writes down three things: the struggle the product ends, the event that starts it, and who pays. Every company is tested against them." },
+          { who: "AI", title: "Find", text: "It searches the web for companies that match the target and may be in that struggle now." },
+          { who: "Code", title: "Screen", text: "Companies already on the board, on the avoid list or found twice are taken out before any research is paid for." },
+          { who: "AI", title: "Research", shape: "split", note: "One researcher per company, side by side", text: "Each one looks for dated signs that the company is ready to buy, and just as hard for what holds it back. If one fails, the others carry on." },
+          { who: "Code", title: "Check the evidence", shape: "back", note: "Sent back at most twice", text: "Every reason needs a source, and the source must be a page the search really returned. If not, the research goes back with the exact place that is wrong." },
+          { who: "Code", title: "Score", text: "Fit and confidence are worked out by written rules. A fresh, strong sign counts more than an old one. The AI never picks the number." },
+          { who: "A person", title: "Approve", shape: "stop", note: "The run waits here", text: "Someone sees the best companies with the sum behind each score, and says yes or why not. A no is saved as a lesson for the next brief." },
+          { who: "Code", title: "Deliver", text: "Approved clients leave in the format of Growmark’s own API. Never more than the week has room for." },
+        ],
+        why: { title: "Why a framework", items: [["One shared state", "Every step reads and adds to the same record, so I can see how a result came to be."], ["Side by side", "The graph starts as many researchers as there are companies and waits for all of them."], ["Pause and continue", "A run stops for a person and picks up from the same place."]] },
+      },
       title: "Growmark",
       sections: [
         { title: "The problem", items: ["Sales teams spend most of the week finding companies and reading up on them", "That leaves little time for talking to customers", "When a deal is lost, nobody records why, so the team never learns"] },
@@ -208,6 +232,22 @@ export const projects: Work[] = [
     stack: ["Claude API", "Groq", "React", "Node.js", "MongoDB"],
     story: {
       kicker: "Vornify · My own product",
+      engine: {
+        status: "The next engine · Built and in testing, not live yet",
+        title: "From one sentence to an app that holds together.",
+        lead: "I am moving the build into a graph of agents, built with LangGraph. The plan is a contract: the AI writes the pages, and plain code checks that each one holds what was promised.",
+        steps: [
+          { who: "AI", title: "Check the idea", text: "Can this be built as a small web app? If not, it stops here and says why." },
+          { who: "AI", title: "Plan", text: "It plans the data, the pages for users, the pages for the admin and every element on each page. One shared look ties them together." },
+          { who: "Code", title: "Check the plan", shape: "back", note: "Sent back at most twice", text: "Is there an admin side? Does every link lead somewhere? Can every page be reached? A mistake is cheap to fix before anything is built." },
+          { who: "A person", title: "Approve", shape: "stop", note: "The run waits here", text: "You see the plan and say yes, or write what to change. Nothing is built before that." },
+          { who: "AI", title: "Build", shape: "split", note: "One builder per page, side by side", text: "Each builder knows the whole plan but writes one page. The look and the links match, because they all follow the same plan." },
+          { who: "Code", title: "Inspect", shape: "back", note: "Sent back at most twice", text: "Every planned element must be there once, every link between pages must lead somewhere, and nothing may load from outside. A page with a fault goes back with the list." },
+          { who: "Code", title: "Put it together", text: "The pages that passed become the app. A page that did not is reported, never hidden." },
+          { who: "AI", title: "Change one thing", text: "Point at an element and say what you want. The AI rewrites that element, and code puts it back. The rest stays the same, letter for letter." },
+        ],
+        why: { title: "Why a framework", items: [["One shared state", "The idea, the plan and the pages live in one record that every step can read."], ["Loops with an end", "Work goes back until it is right, but never more than twice, so the cost has a limit."], ["Pause and continue", "The run waits for a yes and goes on from the same place."]] },
+      },
       title: "Vornify",
       sections: [
         { title: "What the product does", items: ["You describe the web app you want in plain words", "The AI builds it: user interface, admin panel and the functions behind it", "You get a working web app without writing code"] },
