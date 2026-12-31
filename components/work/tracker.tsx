@@ -286,10 +286,12 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
                               <a href={`/${version.slug}/cover-letter`} target="_blank" rel="noreferrer">Letter</a>
                               <a href={`/${version.slug}/changed`} target="_blank" rel="noreferrer">What changed</a>
                               {version.adUrl && <a href={version.adUrl} target="_blank" rel="noreferrer">Apply page</a>}
+                              <a href={`/work/interview/${j.id}#application`}>Form answers</a>
                             </span>
                             {version.gaps && <details className="w-gaps"><summary>They also ask for</summary>{version.gaps.split("\n").filter(Boolean).map((x) => <span key={x}>{x}</span>)}</details>}
                           </div>
                         )}
+                        {view === "jobs" && s === "applied" && <div className="w-ready"><span className="w-version-links"><a href={`/work/interview/${j.id}#application`}>Form answers</a></span></div>}
                         <div className="w-card-foot">
                           {link ? <a href={href(link)} target="_blank" rel="noreferrer">{link.includes("@") && !link.startsWith("http") ? link : `${host(link)} ↗`}</a> : <span />}
                           {(n === 0 || s === "ready") && cfg.quick

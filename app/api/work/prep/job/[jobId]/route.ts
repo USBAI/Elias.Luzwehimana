@@ -5,7 +5,7 @@ import { clean } from "@/lib/work/types";
 
 /* Interview prep for one role.
    GET  /api/work/prep/job/<jobId>  → { job, item }   (item is null until something is written)
-   PUT  /api/work/prep/job/<jobId>  → { item }        body: any of when, format, checklist, company, role,
+   PUT  /api/work/prep/job/<jobId>  → { item }        body: any of when, format, checklist, application, company, role,
                                                       people, pitch, questions, ask, logistics, after.
    Only the fields you send are changed. Add "append": true to add to the end of a section instead of replacing it.
    Same sign-in as the rest of /api/work: the session cookie, or "Authorization: Bearer <WORK_API_KEY>". */

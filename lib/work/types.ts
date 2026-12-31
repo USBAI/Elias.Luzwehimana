@@ -41,6 +41,7 @@ export type Platform = Base & PlatformInput;
 
 /* Interview prep: one document per role, linked by jobId. Each section is free text. */
 export const PREP_SECTIONS = [
+  { key: "application", label: "Your application", hint: "Every question on the form and what you answered. Read it again before the interview." },
   { key: "company", label: "The company", hint: "What they build, who pays for it, funding, recent news, tech stack." },
   { key: "role", label: "The role", hint: "What the ad asks for, and where your experience matches it." },
   { key: "people", label: "Who you meet", hint: "Names, titles, background, what they care about." },
