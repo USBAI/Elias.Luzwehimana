@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from "react";
-import { about, agentRows, ai, education, intro, method, origin, person, pitch, projects, slides, work, type SkillRow, type Work } from "@/lib/content";
+import { about, ai, education, intro, method, origin, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
 import { Album } from "./album";
 import { track } from "./clarity";
 import { useContent } from "./content-provider";
@@ -10,6 +10,7 @@ import { Logo } from "./logo";
 import { SafeImg } from "./safe-img";
 
 
+const STACK_PAGES = [stack.slice(0, 3), stack.slice(3)];
 type ChapterId = "hero" | "story" | "experience" | "work" | "education" | "projects" | "stack" | "ai" | "method" | "about" | "next" | "contact";
 const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "hero", label: "Start", count: 1 },
@@ -18,7 +19,7 @@ const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "work", label: "Work", count: work.length },
   { id: "education", label: "Studies", count: education.length },
   { id: "projects", label: "Projects", count: projects.length },
-  { id: "stack", label: "Skills & stack", count: 2 },
+  { id: "stack", label: "Skills & stack", count: STACK_PAGES.length },
   { id: "ai", label: "AI", count: ai.length },
   { id: "method", label: "How I work", count: method.length },
   { id: "about", label: "About me", count: 2 },
@@ -381,23 +382,28 @@ const ExperienceChapter = memo(function ExperienceChapter() {
   );
 });
 
-/* Skills & stack: what I can do and how I apply it, then how I build agents. Both pages share one grid, so nothing moves when the page turns. */
-const Skills = ({ title, line, rows }: { title: string; line: string; rows: SkillRow[] }) => (
-  <>
-    <div className="splash" aria-hidden><i /><i /><i /></div>
-    <div className="chapter-head"><h2 className="chapter-title">{title}</h2><p>{line}</p></div>
-    <dl className="skills">
-      {rows.map((r) => <div key={r.name} data-soft={r.name === "Soft skills"}><dt>{r.name}</dt><dd>{r.skills.map((s, i) => <Fragment key={s}><span>{s}{i < r.skills.length - 1 && ","}</span>{" "}</Fragment>)}</dd><dd>{r.how}</dd></div>)}
-    </dl>
-  </>
-);
 const StackChapter = memo(function StackChapter({ k, d }: { k: number; d: number }) {
-  const { skills } = useContent();
-  const page = (j: number) => ({ className: "item item-page item-stack", style: itemStyle(j, k, d), "aria-hidden": j !== k, inert: j !== k });
   return (
     <>
-      <article {...page(0)}><Skills title="Skills &amp; stack" line="What I work with, and how I use it." rows={skills} /></article>
-      <article {...page(1)}><Skills title="How I build agents" line="From the first step to the final check." rows={agentRows} /></article>
+      {STACK_PAGES.map((groups, j) => (
+        <article key={j} className="item item-page item-stack" style={itemStyle(j, k, d)} aria-hidden={j !== k} inert={j !== k}>
+          <div className="splash" aria-hidden><i /><i /><i /></div>
+          <div className="chapter-head">
+            <h2 className="chapter-title">Skills &amp; stack</h2>
+            <p className="legend"><span data-level="Advanced">Advanced</span><span data-level="Intermediate">Intermediate</span></p>
+          </div>
+          <div className="skill-grid">
+            {groups.map(([group, items]) => (
+              <section key={group} className="skill-card">
+                <h3>{group}</h3>
+                <ul>
+                  {items.map(([name, level]) => <li key={name}><span>{name}</span><em data-level={level}>{level}</em></li>)}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </article>
+      ))}
     </>
   );
 });

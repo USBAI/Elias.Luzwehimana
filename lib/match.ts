@@ -1,4 +1,3 @@
-import { skillRows, softRow, type SkillRow } from "./content";
 import { covers, KNOWN, PLACES, techIn, type Place } from "./record";
 
 /* For the private overview: the technologies one job ad asks for, sorted by what is true for each of them:
@@ -38,18 +37,12 @@ export function matchAsks(asks: string[] = []): Match {
   };
 }
 
-/* The Skills page: what the ad asks for comes first in its group, then the CV's core skills for that job, and the groups it asks most of come first. Only skills I have.
-   A skill the ad names that I do not have is left out here and shown in the private overview instead. */
-const MOST = 6;
-export function skillsFor(asks: string[] = [], soft: string[] = [], core: string[] = []): SkillRow[] {
-  if (!asks.length && !soft.length) return [...skillRows, softRow];
-  const known = asks.filter((a) => isKnown(a) || TESTING.includes(a));
-  const rows = skillRows.map((r) => {
-    const own = r.name === "AI" ? [...r.skills, ...TESTING] : r.skills;
-    const asked = known.filter((a) => own.includes(a)), first = [...new Set([...asked, ...core.filter((s) => own.includes(s))])];
-    return { ...r, asked: asked.length, skills: [...first, ...r.skills.filter((s) => !first.includes(s))].slice(0, Math.max(MOST, asked.length)) };
-  });
-  return [...rows.sort((a, b) => b.asked - a.asked).map(({ asked: _, ...r }) => r), { ...softRow, skills: soft.length ? soft : softRow.skills }];
-}
-/* Names in an ad that would have no row on the Skills page. Must stay empty. */
-export const homeless = (asks: string[]) => asks.filter((a) => isKnown(a) && !skillRows.some((r) => r.skills.includes(a)));
+/* The Skills page joins names on one line ("Java / Spring Boot"). For the private overview: which words in an ad each line answers. */
+const LINES: Record<string, string[]> = {
+  "AI/ML integration": ["LLMs", "AI agents", "Machine learning", "Claude API"], "TensorFlow / OpenAI APIs": ["TensorFlow", "OpenAI"], "Team leadership": ["Leadership"], "Agile / Scrum": ["Agile"], "System architecture": ["System architecture"], "Client relations": ["Client relations"],
+  "React.js & Next.js": ["React", "Next.js"], "TypeScript / JavaScript": ["TypeScript", "JavaScript"], "Tailwind CSS": ["Tailwind CSS"], "HTML5 & CSS3": ["HTML", "CSS"], "Figma (UI/UX)": ["Figma"],
+  "Node.js / Express.js": ["Node.js", "Express.js"], "Python / Django / FastAPI": ["Python", "Django", "FastAPI"], GraphQL: ["GraphQL"], "REST API design": ["REST APIs"], "C# / .NET": ["C#", ".NET", "ASP.NET Core"], "Java / Spring Boot": ["Java", "Spring Boot"], "Apache Kafka": ["Kafka"],
+  "AWS (Lambda, S3, RDS, EC2)": ["AWS", "AWS Lambda", "Amazon S3"], "PostgreSQL / MongoDB": ["PostgreSQL", "MongoDB", "SQL"], "Elasticsearch / OpenSearch": ["Elasticsearch", "OpenSearch"], Firebase: ["Firebase"], Grafana: ["Grafana"],
+  "Docker & Kubernetes": ["Docker", "Kubernetes"], "CI/CD pipelines": ["CI/CD", "DevOps"], "Git & GitHub": ["Git"], Terraform: ["Terraform"], "AWS CloudFormation": ["AWS CloudFormation"],
+};
+export const inAd = (line: string, wanted: string[]) => (LINES[line] ?? []).some((w) => wanted.includes(w));

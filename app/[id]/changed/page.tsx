@@ -39,7 +39,7 @@ export default async function ChangedPage({ params }: { params: Promise<{ id: st
         {m && (
           <section>
             <h2>Their stack</h2>
-            <p className="ch-lead"><b>{m.used.length} of {total}</b> technologies in the ad are in your real experience. The company sees only skills you have. What is new to you is listed only here.</p>
+            <p className="ch-lead"><b>{m.used.length} of {total}</b> technologies in the ad are in your real experience. What is new to you is listed only here.</p>
             <table>
               <thead><tr><th>They ask for</th><th>You</th><th>Where</th></tr></thead>
               <tbody>
@@ -54,7 +54,7 @@ export default async function ChangedPage({ params }: { params: Promise<{ id: st
 
         <section>
           <h2>Skills page</h2>
-          <p className="ch-lead"><mark>Marked</mark> skills are in the ad and come first.</p>
+          <p className="ch-lead">The same six cards in every version. <mark>Marked</mark> skills are in this ad.</p>
           <div className="ch-pairs">{c.skills.map((r) => <div key={r.name} className="ch-row ch-two"><b>{r.name}</b><Tags list={r.skills} hits={r.hits} /></div>)}</div>
         </section>
 

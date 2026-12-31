@@ -1,6 +1,7 @@
 import { buildCv } from "./cv";
 import { covers, type VersionData } from "./record";
-import { isKnown, matchAsks } from "./match";
+import { stack } from "./content";
+import { inAd, isKnown, matchAsks } from "./match";
 import { buildSite } from "./site";
 
 /* What a version changes, compared with the main portfolio and CV. Worked out from the saved data every time, so it is never out of date. */
@@ -23,7 +24,7 @@ export function changesOf(d: VersionData) {
   site1.education.forEach((e, i) => { if (e.text !== site0.education[i].text) texts.push({ name: `${e.school}: summary`, before: site0.education[i].text, after: e.text }); });
   return {
     match: d.asks?.length ? matchAsks(d.asks) : null,
-    skills: site1.skills.map((r) => ({ ...r, hits: r.skills.filter((s) => d.asks?.includes(s) || d.soft?.includes(s)) })),
+    skills: stack.map(([name, items]) => ({ name, skills: items.map(([s]) => s), hits: items.map(([s]) => s).filter((s) => inAd(s, [...(d.asks ?? []), ...(d.soft ?? [])])) })),
     tech: [list("Core skills, top of the CV skills", core(cv0), core(cv1)), ...jobs1.map((j, i) => list(["growmark", "vornify"].includes(j.key) ? j.title : j.where, jobs0[i].tech, j.tech))],
     texts, next: { before: site0.next, after: site1.next },
   };

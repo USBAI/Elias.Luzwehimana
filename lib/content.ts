@@ -313,24 +313,15 @@ export const experience: Role[] = [
   { key: "coredination", logo: "/logos/coredination-icon.svg", company: "Coredination", title: "Software Engineer", period: "Oct 2021 – May 2025", place: "Contract · Sundbyberg · On-site", text: "B2B field service SaaS on serverless AWS, React and GraphQL, including five months of backend integrations for Scania." },
 ]
 
-/* Skills & stack: two pages on the same grid. A group, the skills in it, and how I apply them. Where I used them is told on the job and project pages.
-   Every name must be in lib/record.ts. A company version puts the skills its ad asks for first: lib/match.ts. */
-export type SkillRow = { name: string; skills: string[]; how: string };
-export const skillRows: SkillRow[] = [
-  { name: "Languages", skills: ["Python", "TypeScript", "JavaScript", "C#", "Java"], how: "I pick the language that fits the problem." },
-  { name: "Frontend", skills: ["React", "Next.js", "Tailwind CSS", "HTML", "CSS", "Figma"], how: "Clear to use from the first click." },
-  { name: "Backend", skills: ["Node.js", ".NET", "ASP.NET Core", "Django", "FastAPI", "Spring Boot", "GraphQL", "REST APIs"], how: "Clear APIs with security built in." },
-  { name: "AI", skills: ["AI agents", "LLMs", "Claude API", "OpenAI", "Claude Code", "Machine learning", "TensorFlow"], how: "Real work, with answers that are checked." },
-  { name: "Data", skills: ["PostgreSQL", "MongoDB", "Kafka", "Elasticsearch", "SQL"], how: "Easy to store, move and search." },
-  { name: "Cloud & delivery", skills: ["AWS", "Docker", "Kubernetes", "Terraform", "CI/CD", "Grafana", "DevOps", "Git"], how: "Small releases the team can trust." },
-];
-export const softRow: SkillRow = { name: "Soft skills", skills: ["Ownership", "Teamwork", "Curiosity", "Communication", "Leadership"], how: "I ask early and finish what I start." };
-export const agentRows: SkillRow[] = [
-  { name: "Orchestration", skills: ["LangGraph", "LangChain"], how: "One job per agent, one clear flow." },
-  { name: "Guardrails", skills: ["Structured outputs", "Zod", "Human approval"], how: "Every claim is checked at its source." },
-  { name: "Models", skills: ["Claude API", "OpenAI API", "Groq"], how: "The right model for each task." },
-  { name: "Tools", skills: ["Claude Code", "Playwright", "REST APIs"], how: "Agents that research, code and browse." },
-  { name: "Machine learning", skills: ["TensorFlow", "Python"], how: "How models learn, and where they fail." },
+/* Skills & stack: six cards on two pages, the same for every version. */
+export type Level = "Advanced" | "Intermediate";
+export const stack: [string, [string, Level][]][] = [
+  ["AI & soft skills", [["AI/ML integration", "Advanced"], ["Prompt engineering", "Advanced"], ["TensorFlow / OpenAI APIs", "Advanced"], ["Team leadership", "Advanced"], ["Agile / Scrum", "Advanced"], ["System architecture", "Advanced"], ["Client relations", "Advanced"]]],
+  ["Frontend", [["React.js & Next.js", "Advanced"], ["TypeScript / JavaScript", "Advanced"], ["Tailwind CSS", "Advanced"], ["HTML5 & CSS3", "Advanced"], ["Responsive design", "Advanced"], ["Figma (UI/UX)", "Advanced"]]],
+  ["Backend", [["Node.js / Express.js", "Advanced"], ["Python / Django / FastAPI", "Advanced"], ["GraphQL", "Advanced"], ["REST API design", "Advanced"], ["C# / .NET", "Advanced"], ["Java / Spring Boot", "Intermediate"], ["Apache Kafka", "Intermediate"]]],
+  ["Cloud & data", [["AWS (Lambda, S3, RDS, EC2)", "Intermediate"], ["PostgreSQL / MongoDB", "Advanced"], ["Elasticsearch / OpenSearch", "Intermediate"], ["Firebase", "Advanced"], ["Grafana", "Advanced"]]],
+  ["DevOps", [["Docker & Kubernetes", "Advanced"], ["CI/CD pipelines", "Advanced"], ["Git & GitHub", "Advanced"], ["JFrog", "Advanced"], ["SSH & PowerShell", "Advanced"]]],
+  ["Infrastructure as code", [["Terraform", "Intermediate"], ["AWS CloudFormation", "Intermediate"], ["Cloud resource provisioning", "Intermediate"], ["State management", "Advanced"]]],
 ];
 
 /* AI: how I use it, and why I can be trusted with it. */
