@@ -284,6 +284,7 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
                               <a href={`/${version.slug}`} target="_blank" rel="noreferrer">Portfolio</a>
                               <a href={`/${version.slug}/cv`} target="_blank" rel="noreferrer">CV</a>
                               <a href={`/${version.slug}/cover-letter`} target="_blank" rel="noreferrer">Letter</a>
+                              <a href={`/${version.slug}/changed`} target="_blank" rel="noreferrer">What changed</a>
                               {version.adUrl && <a href={version.adUrl} target="_blank" rel="noreferrer">Apply page</a>}
                             </span>
                             {version.gaps && <details className="w-gaps"><summary>They also ask for</summary>{version.gaps.split("\n").filter(Boolean).map((x) => <span key={x}>{x}</span>)}</details>}

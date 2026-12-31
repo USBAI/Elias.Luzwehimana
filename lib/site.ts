@@ -1,9 +1,10 @@
 import { education, experience, next, person, projects, work, type Education, type Next, type Role, type Work } from "./content";
 import { buildEntries, type Entry } from "./entries";
+import { matchAsks, type Match } from "./match";
 import type { Edit, Place, VersionData } from "./record";
 
 /* The portfolio with one company's edits applied. Without edits it is the main portfolio, unchanged. */
-export type Site = { next: Next; work: Work[]; projects: Work[]; education: Education[]; experience: Role[]; entries: Entry[]; cv: string; coverLetter: string };
+export type Site = { next: Next; work: Work[]; projects: Work[]; education: Education[]; experience: Role[]; entries: Entry[]; cv: string; coverLetter: string; match?: Match };
 
 const editOf = (d: VersionData, key: string): Edit | undefined => d.places?.[key as Place];
 const editWork = (w: Work, e?: Edit): Work => {
@@ -27,6 +28,7 @@ export function buildSite(d: VersionData = {}, slug = ""): Site {
     education: education.map((s) => editStudy(s, editOf(d, s.key))),
   };
   return {
+    ...(d.asks?.length && { match: matchAsks(d.asks, d.skills) }),
     // An empty field keeps the main text
     next: { title: d.next?.title || next.title, why: d.next?.why || next.why, label: d.next?.label || next.label, points: d.next?.points?.length ? d.next.points : next.points },
     ...lists, entries: buildEntries(lists),

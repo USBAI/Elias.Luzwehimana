@@ -35,7 +35,7 @@ const V: [string, RegExp][] = [
 ];
 export const techIn = (text: string) => V.filter(([, re]) => re.test(text)).map(([name]) => name);
 /* The same technology can be written several ways: compare by the recognised names, or by the plain words when nothing is recognised. */
-const covers = (allowed: readonly string[], item: string) => {
+export const covers = (allowed: readonly string[], item: string) => {
   const low = allowed.map((a) => a.toLowerCase());
   if (low.includes(item.trim().toLowerCase())) return true;
   const found = techIn(item);
@@ -54,11 +54,14 @@ export type VersionData = {
   /* The Core skills on the CV, most relevant first. At most eight: a long list reads as a warning sign.
      "learning" is shown under its own label and never mixed with the rest. */
   skills?: string[]; learning?: string[];
+  /* The technologies the ad asks for, most important first. About the ad, not about me: lib/match.ts sorts them
+     into used, in testing and new, so naming one here never becomes a claim. */
+  asks?: string[];
 };
 
 const isText = (v: unknown, max: number) => v === undefined || (typeof v === "string" && v.length <= max);
 const isList = (v: unknown, n: number, max: number) => v === undefined || (Array.isArray(v) && v.length <= n && v.every((x) => typeof x === "string" && !!x.trim() && x.length <= max));
-const KEYS = ["next", "places", "skills", "learning"];
+const KEYS = ["next", "places", "skills", "learning", "asks"];
 const isNext = (v: unknown) => {
   if (v === undefined) return true;
   if (!v || typeof v !== "object" || Array.isArray(v)) return false;
@@ -78,7 +81,7 @@ export function checkVersion(data: unknown): string[] {
   const d = data as VersionData, errors: string[] = [];
   for (const k of Object.keys(d)) if (!KEYS.includes(k)) errors.push(`"${k}" cannot be changed in a version.`);
   if (!isNext(d.next)) errors.push("What I’m looking for next: a text is too long, or a point is missing its heading or text.");
-  if (!isList(d.skills, 8, 40) || !isList(d.learning, 8, 40)) return [...errors, "A field has the wrong shape or is too long."];
+  if (!isList(d.skills, 8, 40) || !isList(d.learning, 8, 40) || !isList(d.asks, 24, 40)) return [...errors, "A field has the wrong shape or is too long."];
   if (d.places !== undefined && (!d.places || typeof d.places !== "object" || Array.isArray(d.places))) return [...errors, "\"places\" must be an object."];
 
   const real: string[] = [...new Set([...Object.values(PLACES).flatMap((p) => [...p.tech] as string[]), ...KNOWN])];

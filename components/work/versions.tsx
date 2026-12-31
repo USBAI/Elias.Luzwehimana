@@ -40,6 +40,7 @@ export function Versions({ initial }: { initial: Version[] }) {
                     <a href={`/${v.slug}#next`} target="_blank" rel="noreferrer">Looking for ↗</a>
                     <a href={`/${v.slug}/cv`} target="_blank" rel="noreferrer">CV ↗</a>
                     <a href={`/${v.slug}/cover-letter`} target="_blank" rel="noreferrer">Cover letter ↗</a>
+                    <a href={`/${v.slug}/changed`} target="_blank" rel="noreferrer">What changed ↗</a>
                     {v.adUrl && <a href={v.adUrl} target="_blank" rel="noreferrer">Job ad ↗</a>}
                   </span>
                   {v.gaps && <span className="w-gaps"><b>The ad asks for, not in your record</b>{v.gaps.split("\n").filter(Boolean).map((x) => <span key={x}>{x}</span>)}</span>}
