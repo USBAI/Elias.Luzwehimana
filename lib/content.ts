@@ -319,7 +319,7 @@ export const stack: [string, [string, Level][]][] = [
   ["AI & soft skills", [["AI/ML integration", "Advanced"], ["Prompt engineering", "Advanced"], ["TensorFlow / OpenAI APIs", "Advanced"], ["Team leadership", "Advanced"], ["Agile / Scrum", "Advanced"], ["System architecture", "Advanced"], ["Client relations", "Advanced"]]],
   ["Frontend", [["React.js & Next.js", "Advanced"], ["TypeScript / JavaScript", "Advanced"], ["Tailwind CSS", "Advanced"], ["HTML5 & CSS3", "Advanced"], ["Responsive design", "Advanced"], ["Figma (UI/UX)", "Advanced"]]],
   ["Backend", [["Node.js / Express.js", "Advanced"], ["Python / Django / FastAPI", "Advanced"], ["GraphQL", "Advanced"], ["REST API design", "Advanced"], ["C# / .NET", "Advanced"], ["Java / Spring Boot", "Intermediate"], ["Apache Kafka", "Intermediate"]]],
-  ["Cloud & data", [["AWS (Lambda, S3, RDS, EC2)", "Intermediate"], ["PostgreSQL / MongoDB", "Advanced"], ["Elasticsearch / OpenSearch", "Intermediate"], ["Firebase", "Advanced"], ["Grafana", "Advanced"]]],
+  ["Cloud & data", [["AWS (Lambda, S3, RDS, EC2)", "Intermediate"], ["Microsoft Azure", "Intermediate"], ["PostgreSQL / MongoDB", "Advanced"], ["Elasticsearch / OpenSearch", "Intermediate"], ["Firebase", "Advanced"], ["Grafana", "Advanced"]]],
   ["DevOps", [["Docker & Kubernetes", "Advanced"], ["CI/CD pipelines", "Advanced"], ["Git & GitHub", "Advanced"], ["JFrog", "Advanced"], ["SSH & PowerShell", "Advanced"]]],
   ["Infrastructure as code", [["Terraform", "Intermediate"], ["AWS CloudFormation", "Intermediate"], ["Cloud resource provisioning", "Intermediate"], ["State management", "Advanced"]]],
 ];
