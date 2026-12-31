@@ -39,7 +39,7 @@ export default async function ChangedPage({ params }: { params: Promise<{ id: st
         {m && (
           <section>
             <h2>Their stack</h2>
-            <p className="ch-lead"><b>{m.used.length} of {total}</b> technologies in the ad are in your real experience. All {total} are on the Skills page of this portfolio.</p>
+            <p className="ch-lead"><b>{m.used.length} of {total}</b> technologies in the ad are in your real experience. The company sees only skills you have. What is new to you is listed only here.</p>
             <table>
               <thead><tr><th>They ask for</th><th>You</th><th>Where</th></tr></thead>
               <tbody>
@@ -51,6 +51,12 @@ export default async function ChangedPage({ params }: { params: Promise<{ id: st
             {m.fresh.length > 0 && <p className="ch-note">Study these before an interview. If you have really used one, say where, and it moves to “Used” in every portfolio.</p>}
           </section>
         )}
+
+        <section>
+          <h2>Skills page</h2>
+          <p className="ch-lead"><mark>Marked</mark> skills are in the ad and come first.</p>
+          <div className="ch-pairs">{c.skills.map((r) => <div key={r.name} className="ch-row ch-two"><b>{r.name}</b><Tags list={r.skills} hits={r.hits} /></div>)}</div>
+        </section>
 
         <section>
           <h2>Technologies</h2>

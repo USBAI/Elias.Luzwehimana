@@ -18,6 +18,9 @@ export const STUDIES = ["kth", "fhs"] as const;
 /* Known, but not tied to one job: may be listed under skills, never under an employer. From the Skills page of the portfolio. */
 export const KNOWN = ["HTML", "CSS", "Figma", "Express.js", "FastAPI", "Java", "Spring Boot", "Amazon EC2", "Firebase", "TensorFlow", "OpenAI", "Claude API", "Playwright", "CI/CD", "Git", "JFrog", "PowerShell", "Terraform", "AWS CloudFormation"] as const;
 
+/* Soft skills with a basis in my story, my CV or how I work. */
+export const SOFT = ["Ownership", "Teamwork", "Communication", "Leadership", "Client relations", "Problem solving", "Curiosity", "Product thinking", "Agile", "System architecture", "Quality", "Security awareness", "Swedish and English"] as const;
+
 /* Every technology the check can recognise in a sentence, with the ways it is written. */
 const V: [string, RegExp][] = [
   ["C#", /C#/], [".NET", /\.NET\b|\bdotnet\b/i], ["ASP.NET Core", /ASP\.NET/i], ["Entity Framework", /entity framework/i], ["Web APIs", /\bweb APIs?\b/i], ["REST APIs", /\bREST(ful)?\b/],
@@ -57,11 +60,13 @@ export type VersionData = {
   /* The technologies the ad asks for, most important first. About the ad, not about me: lib/match.ts sorts them
      into used, in testing and new, so naming one here never becomes a claim. */
   asks?: string[];
+  /* The soft skills the ad asks for, most important first. Only from SOFT. */
+  soft?: string[];
 };
 
 const isText = (v: unknown, max: number) => v === undefined || (typeof v === "string" && v.length <= max);
 const isList = (v: unknown, n: number, max: number) => v === undefined || (Array.isArray(v) && v.length <= n && v.every((x) => typeof x === "string" && !!x.trim() && x.length <= max));
-const KEYS = ["next", "places", "skills", "learning", "asks"];
+const KEYS = ["next", "places", "skills", "learning", "asks", "soft"];
 const isNext = (v: unknown) => {
   if (v === undefined) return true;
   if (!v || typeof v !== "object" || Array.isArray(v)) return false;
@@ -81,7 +86,7 @@ export function checkVersion(data: unknown): string[] {
   const d = data as VersionData, errors: string[] = [];
   for (const k of Object.keys(d)) if (!KEYS.includes(k)) errors.push(`"${k}" cannot be changed in a version.`);
   if (!isNext(d.next)) errors.push("What I’m looking for next: a text is too long, or a point is missing its heading or text.");
-  if (!isList(d.skills, 8, 40) || !isList(d.learning, 8, 40) || !isList(d.asks, 24, 40)) return [...errors, "A field has the wrong shape or is too long."];
+  if (!isList(d.skills, 8, 40) || !isList(d.learning, 8, 40) || !isList(d.asks, 24, 40) || !isList(d.soft, 7, 40)) return [...errors, "A field has the wrong shape or is too long."];
   if (d.places !== undefined && (!d.places || typeof d.places !== "object" || Array.isArray(d.places))) return [...errors, "\"places\" must be an object."];
 
   const real: string[] = [...new Set([...Object.values(PLACES).flatMap((p) => [...p.tech] as string[]), ...KNOWN])];
@@ -97,6 +102,7 @@ export function checkVersion(data: unknown): string[] {
     for (const n of text.match(/(?<![A-Za-z\d])\d[\d.,]*/g) ?? []) if (!numbers.includes(n.replace(/[.,]+$/, ""))) errors.push(`${place.name}: the number ${n} is not in the record.`);
   }
   for (const s of d.skills ?? []) if (!covers(real, s)) errors.push(`Skills: ${s} is not in the record. If you are studying it, list it under learning.`);
+  for (const s of d.soft ?? []) if (!(SOFT as readonly string[]).includes(s)) errors.push(`Soft skills: ${s} is not in the record.`);
   return [...new Set(errors)];
 }
 /* Straight apostrophes become typographic ones, as everywhere else on the site. */

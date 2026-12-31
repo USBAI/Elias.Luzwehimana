@@ -1,11 +1,10 @@
 "use client";
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from "react";
-import { about, agentStack, ai, education, intro, method, origin, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
+import { about, agentRows, ai, education, intro, method, origin, person, pitch, projects, slides, work, type SkillRow, type Work } from "@/lib/content";
 import { Album } from "./album";
 import { track } from "./clarity";
 import { useContent } from "./content-provider";
 import { Globe } from "./globe";
-import type { Match } from "@/lib/match";
 import { useStory } from "./story";
 import { Logo } from "./logo";
 import { SafeImg } from "./safe-img";
@@ -26,14 +25,9 @@ const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "next", label: "What's next", count: 1 },
   { id: "contact", label: "Contact", count: 1 },
 ];
-/* The reading order. A company version has one more skills page: the stack its ad asks for. */
-const navFor = (extra: number) => {
-  const chapters = CHAPTERS.map((c) => (c.id === "stack" ? { ...c, count: c.count + extra } : c));
-  const steps = chapters.flatMap((c, ci) => Array.from({ length: c.count }, (_, k) => ({ ci, k })));
-  const first = (ci: number) => steps.findIndex((s) => s.ci === ci);
-  return { chapters, steps, first, next: first(chapters.findIndex((c) => c.id === "next")) };
-};
-const NAV = navFor(0), NAV_MATCH = navFor(1);
+const STEPS = CHAPTERS.flatMap((c, ci) => Array.from({ length: c.count }, (_, k) => ({ ci, k })));
+const firstStep = (ci: number) => STEPS.findIndex((s) => s.ci === ci);
+const NEXT_STEP = firstStep(CHAPTERS.findIndex((c) => c.id === "next"));
 const pad = (n: number) => String(n).padStart(2, "0");
 const state = (i: number, cur: number) => (i < cur ? "past" : i === cur ? "current" : "future");
 
@@ -387,88 +381,23 @@ const ExperienceChapter = memo(function ExperienceChapter() {
   );
 });
 
-/* The stack one ad asks for: what I have used and where, what is in testing, and what is new to me. */
-function StackMatch({ match }: { match: Match }) {
-  const wide = match.used.length > 7, short = match.used.length < 6;
-  const row = (u: Match["used"][number]) => <li key={u.name}><b>{u.name}</b><span>{u.places.length ? <>{u.places.slice(0, 2).join(", ")}{u.places.length > 2 && ` +${u.places.length - 2}`}</> : u.note}</span></li>;
-  return (
-    <div className="match">
-      <div className="match-head">
-        <p className="match-kicker">Skills &amp; stack</p>
-        <h2>The stack you work with</h2>
-        <p>What your ad asks for, and where I have used it.</p>
-        {!short && match.also.length > 0 && <p className="match-also"><b>Also useful here</b>{match.also.map((u) => u.name).join(", ")}</p>}
-      </div>
-      <div className="match-sheets">
-        <ul className="match-used" data-wide={wide}>
-          {match.used.map(row)}
-          {short && match.also.length > 0 && <li className="match-label">Also useful here</li>}
-          {short && match.also.map(row)}
-        </ul>
-        {match.testing.length + match.fresh.length > 0 && (
-          <div className="match-new">
-            <h3>New to me, and where I start from</h3>
-            <ul>
-              {match.testing.map((t) => <li key={t}><b>{t}</b><span data-testing>In testing in my own agents</span></li>)}
-              {match.fresh.map((f) => <li key={f.name}><b>{f.name}</b><span>{f.near ? `I know ${f.near}` : "Ready to learn"}</span></li>)}
-            </ul>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* For a company version, its stack comes first. Then how I build AI agents, layer by layer, and the product and platform around them. */
+/* Skills & stack: what I can do and how I apply it, then how I build agents. Both pages share one grid, so nothing moves when the page turns. */
+const Skills = ({ title, line, rows }: { title: string; line: string; rows: SkillRow[] }) => (
+  <>
+    <div className="splash" aria-hidden><i /><i /><i /></div>
+    <div className="chapter-head"><h2 className="chapter-title">{title}</h2><p>{line}</p></div>
+    <dl className="skills">
+      {rows.map((r) => <div key={r.name} data-soft={r.name === "Soft skills"}><dt>{r.name}</dt><dd>{r.skills.map((s, i) => <Fragment key={s}><span>{s}{i < r.skills.length - 1 && ","}</span>{" "}</Fragment>)}</dd><dd>{r.how}</dd></div>)}
+    </dl>
+  </>
+);
 const StackChapter = memo(function StackChapter({ k, d }: { k: number; d: number }) {
-  const { match } = useContent(), at = match ? 1 : 0;
+  const { skills } = useContent();
   const page = (j: number) => ({ className: "item item-page item-stack", style: itemStyle(j, k, d), "aria-hidden": j !== k, inert: j !== k });
-  const splash = <div className="splash" aria-hidden><i /><i /><i /></div>;
   return (
     <>
-      {match && <article {...page(0)}>{splash}<StackMatch match={match} /></article>}
-      <article {...page(at)}>
-        {splash}
-        <div className="chapter-head">
-          <h2 className="chapter-title">{match ? "How I build agents" : <>Skills &amp; stack</>}</h2>
-          <p>{match ? "Layer by layer, and where each part runs." : "How I build AI agents, layer by layer."}</p>
-        </div>
-        <ol className="agent-stack">
-          {agentStack.map((l) => (
-            <li key={l.name}>
-              <h3>{l.name}</h3>
-              <p>{l.text}</p>
-              <div>
-                <p className="agent-tools">{l.tools.join(", ")}</p>
-                <small>{l.where}{l.testing && <b>In testing</b>}</small>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </article>
-      <article {...page(at + 1)}>
-        {splash}
-        <div className="chapter-head">
-          <h2 className="chapter-title">{match ? "Everything else" : "The rest of the stack"}</h2>
-          <p>What I build products with, and where.</p>
-        </div>
-        <ol className="agent-stack agent-stack-light">
-          {stack.map((g) => {
-            const some = (level: string) => g.tools.filter(([, l]) => l === level).map(([n]) => n).join(", ");
-            return (
-              <li key={g.name}>
-                <h3>{g.name}</h3>
-                <p>{g.text}</p>
-                <div>
-                  <p className="agent-tools">{some("Advanced")}</p>
-                  {some("Intermediate") && <p className="agent-some">Working knowledge: {some("Intermediate")}</p>}
-                  <small>{g.where}</small>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </article>
+      <article {...page(0)}><Skills title="Skills &amp; stack" line="What I work with, and how I use it." rows={skills} /></article>
+      <article {...page(1)}><Skills title="How I build agents" line="From the first step to the final check." rows={agentRows} /></article>
     </>
   );
 });
@@ -506,15 +435,14 @@ export function Journey() {
   stepRef.current = step;
   blocked.current = isOpen;
 
-  const nav = useContent().match ? NAV_MATCH : NAV, count = nav.steps.length;
-  const { ci, k } = nav.steps[step];
-  const chapter = nav.chapters[ci];
+  const { ci, k } = STEPS[step];
+  const chapter = CHAPTERS[ci];
 
   /* Which chapters are read. The first one is not an event: everyone starts there. */
   useEffect(() => { if (chapter.id !== "hero") track(`read-${chapter.id}`); }, [chapter.id]);
 
   const move = useCallback((d: number) => {
-    setStep((s) => Math.min(count - 1, Math.max(0, s + d)));
+    setStep((s) => Math.min(STEPS.length - 1, Math.max(0, s + d)));
   }, []);
 
   /* One deliberate scroll turns one page, straight away. No scroll-following: the browser
@@ -527,7 +455,7 @@ export function Journey() {
     let touchY = 0, touchX = 0, touchSum = 0, sideways = 0, touchTurned = false;
     const turn = (dir: number) => {
       const n = stepRef.current + dir;
-      if (n < 0 || n >= count) return;
+      if (n < 0 || n >= STEPS.length) return;
       stepRef.current = n; setStep(n);
     };
     const onWheel = (e: WheelEvent) => {
@@ -596,15 +524,15 @@ export function Journey() {
   }, [step]);
 
   const startStory = useCallback(() => { stepRef.current = 1; setStep(1); }, []);
-  const showNext = useCallback(() => { jumped.current = true; stepRef.current = nav.next; setStep(nav.next); }, []);
+  const showNext = useCallback(() => { jumped.current = true; stepRef.current = NEXT_STEP; setStep(NEXT_STEP); }, []);
   /* A link that ends in #next opens on "What I’m looking for next". */
   useEffect(() => { if (location.hash === "#next") showNext(); }, [showNext]);
 
-  const itemIndex = (i: number) => (i === ci ? k : i < ci ? nav.chapters[i].count - 1 : 0);
+  const itemIndex = (i: number) => (i === ci ? k : i < ci ? CHAPTERS[i].count - 1 : 0);
 
   return (
     <div className="stage" data-chapter={chapter.id}>
-      {nav.chapters.map((c, i) => (
+      {CHAPTERS.map((c, i) => (
         <section key={c.id} className={`chapter chapter-${c.id}`} data-state={state(i, ci)} data-near={Math.abs(i - ci) <= 1} aria-hidden={i !== ci} inert={i !== ci || isOpen} aria-label={c.label}>
           {c.id !== "hero" && c.id !== "contact" && <div className="splash" aria-hidden><i /><i /><i /></div>}
           {c.id === "hero" && <Hero active={ci === 0} onStart={startStory} onNext={showNext} />}
@@ -622,7 +550,7 @@ export function Journey() {
         </section>
       ))}
 
-      <div inert={isOpen}><PillBar tone={ci === 0 ? "dark" : "light"} showMenu current={ci} onJump={(target) => { jumped.current = true; setStep(nav.first(target)); }} /></div>
+      <div inert={isOpen}><PillBar tone={ci === 0 ? "dark" : "light"} showMenu current={ci} onJump={(target) => { jumped.current = true; setStep(firstStep(target)); }} /></div>
 
       <nav className="pager" inert={isOpen || ci === 0} data-visible={ci > 0} data-tone={chapter.id === "contact" ? "lime" : "light"} aria-label="Progress">
         <div className="pager-label">
@@ -632,13 +560,13 @@ export function Journey() {
         {chapter.count > 1 && (
           <div className="pager-dots">
             {Array.from({ length: chapter.count }, (_, j) => (
-              <button key={j} data-active={j === k} aria-label={`${chapter.label} ${j + 1}`} onClick={() => setStep(nav.first(ci) + j)} />
+              <button key={j} data-active={j === k} aria-label={`${chapter.label} ${j + 1}`} onClick={() => setStep(firstStep(ci) + j)} />
             ))}
           </div>
         )}
         <div className="pager-arrows">
           <button onClick={() => move(-1)} aria-label="Previous">←</button>
-          <button onClick={() => move(1)} aria-label="Next" disabled={step === count - 1}>→</button>
+          <button onClick={() => move(1)} aria-label="Next" disabled={step === STEPS.length - 1}>→</button>
         </div>
       </nav>
     </div>

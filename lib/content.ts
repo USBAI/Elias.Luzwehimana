@@ -313,22 +313,24 @@ export const experience: Role[] = [
   { key: "coredination", logo: "/logos/coredination-icon.svg", company: "Coredination", title: "Software Engineer", period: "Oct 2021 – May 2025", place: "Contract · Sundbyberg · On-site", text: "B2B field service SaaS on serverless AWS, React and GraphQL, including five months of backend integrations for Scania." },
 ]
 
-export type Level = "Advanced" | "Intermediate";
-/* A tool is named only if it was really used. "testing" means built and tested, not live in a product yet. */
-export type AgentLayer = { name: string; text: string; tools: string[]; where: string; testing?: true };
-export const agentStack: AgentLayer[] = [
-  { name: "Orchestration", text: "Runs the agents as a graph: each has one job, and a run can stop, wait for a person and go on.", tools: ["LangGraph", "LangChain"], where: "New engines for Growmark and Vornify", testing: true },
-  { name: "Guardrails", text: "Answers in a fixed shape, claims checked against their source, and a person who approves.", tools: ["Structured outputs", "Zod", "Human approval"], where: "New engines for Growmark and Vornify", testing: true },
-  { name: "Models", text: "The part that reads, writes and judges. I pick the model for the task.", tools: ["Claude API", "OpenAI API", "Groq"], where: "Claude and Groq run in Vornify" },
-  { name: "Agents at work", text: "Agents that research companies, write code and use a browser.", tools: ["Claude Code", "Playwright"], where: "Growmark and my daily work" },
-  { name: "Machine learning", text: "The theory under it all: how models learn, and where they fail.", tools: ["TensorFlow"], where: "AI and machine learning were my focus at KTH" },
+/* Skills & stack: two pages on the same grid. A group, the skills in it, and how I apply them. Where I used them is told on the job and project pages.
+   Every name must be in lib/record.ts. A company version puts the skills its ad asks for first: lib/match.ts. */
+export type SkillRow = { name: string; skills: string[]; how: string };
+export const skillRows: SkillRow[] = [
+  { name: "Languages", skills: ["Python", "TypeScript", "JavaScript", "C#", "Java"], how: "I pick the language that fits the problem." },
+  { name: "Frontend", skills: ["React", "Next.js", "Tailwind CSS", "HTML", "CSS", "Figma"], how: "Clear to use from the first click." },
+  { name: "Backend", skills: ["Node.js", ".NET", "ASP.NET Core", "Django", "FastAPI", "Spring Boot", "GraphQL", "REST APIs"], how: "Clear APIs with security built in." },
+  { name: "AI", skills: ["AI agents", "LLMs", "Claude API", "OpenAI", "Claude Code", "Machine learning", "TensorFlow"], how: "Real work, with answers that are checked." },
+  { name: "Data", skills: ["PostgreSQL", "MongoDB", "Kafka", "Elasticsearch", "SQL"], how: "Easy to store, move and search." },
+  { name: "Cloud & delivery", skills: ["AWS", "Docker", "Kubernetes", "Terraform", "CI/CD", "Grafana", "DevOps", "Git"], how: "Small releases the team can trust." },
 ];
-export type StackGroup = { name: string; text: string; tools: [string, Level][]; where: string };
-export const stack: StackGroup[] = [
-  { name: "Frontend", text: "What people see and use.", tools: [["React", "Advanced"], ["Next.js", "Advanced"], ["TypeScript", "Advanced"], ["JavaScript", "Advanced"], ["Tailwind CSS", "Advanced"], ["Figma", "Advanced"]], where: "Telia, Coredination, Growmark, Vornify" },
-  { name: "Backend", text: "APIs and the rules behind them.", tools: [["Python", "Advanced"], ["Django", "Advanced"], ["FastAPI", "Advanced"], ["Node.js", "Advanced"], ["C# / .NET", "Advanced"], ["GraphQL", "Advanced"], ["REST APIs", "Advanced"], ["Java / Spring Boot", "Intermediate"]], where: "Symetri, Telia, Coredination" },
-  { name: "Data", text: "Storing it, moving it and finding it again.", tools: [["PostgreSQL", "Advanced"], ["MongoDB", "Advanced"], ["Firebase", "Advanced"], ["Kafka", "Intermediate"], ["Elasticsearch", "Intermediate"]], where: "Telia, Coredination, Vornify" },
-  { name: "Cloud & delivery", text: "Getting it live, and keeping it there.", tools: [["Docker", "Advanced"], ["Kubernetes", "Advanced"], ["CI/CD", "Advanced"], ["Grafana", "Advanced"], ["AWS", "Intermediate"], ["Terraform", "Intermediate"]], where: "Telia, Coredination" },
+export const softRow: SkillRow = { name: "Soft skills", skills: ["Ownership", "Teamwork", "Curiosity", "Communication", "Leadership"], how: "I ask early and finish what I start." };
+export const agentRows: SkillRow[] = [
+  { name: "Orchestration", skills: ["LangGraph", "LangChain"], how: "One job per agent, one clear flow." },
+  { name: "Guardrails", skills: ["Structured outputs", "Zod", "Human approval"], how: "Every claim is checked at its source." },
+  { name: "Models", skills: ["Claude API", "OpenAI API", "Groq"], how: "The right model for each task." },
+  { name: "Tools", skills: ["Claude Code", "Playwright", "REST APIs"], how: "Agents that research, code and browse." },
+  { name: "Machine learning", skills: ["TensorFlow", "Python"], how: "How models learn, and where they fail." },
 ];
 
 /* AI: how I use it, and why I can be trusted with it. */
