@@ -35,6 +35,7 @@ const JOB_FIELDS: Field[] = [
   { key: "source", label: "Found via", placeholder: "The Hub, LinkedIn, referral…" },
   { key: "status", label: "Status", type: "select", options: pairs(STATUSES, STATUS_LABEL) },
   { key: "tier", label: "Priority", type: "select", options: [["", "Auto, from the title"], ...TIERS.map((t) => [t, `${t} · ${TIER_LABEL[t]}`] as [string, string])] },
+  { key: "postedAt", label: "Ad posted on", type: "date" },
   { key: "appliedAt", label: "Applied on", type: "date" },
   { key: "nextStep", label: "Next step", placeholder: "Follow up with recruiter" },
   { key: "nextDate", label: "Next step date", type: "date" },
@@ -84,6 +85,11 @@ const VIEWS: Record<View, { label: string; add: string; noun: string; fields: Fi
   platforms: { label: "Platforms", add: "+ Add platform", noun: "platform", fields: PLATFORM_FIELDS, statuses: pairs(PLATFORM_STATUSES, PLATFORM_LABEL), first: "todo" },
 };
 
+/* Not sent yet: moving a role here must not write an "Applied on" date. */
+const NOT_SENT = ["ready", "human"];
+/* A next step that starts with "Check first" is a warning: the ad asks for something that is missing. */
+const isCheck = (j: Item) => /^check first/i.test(j.nextStep || "");
+
 type Panel = "lists" | "interviews" | "calendar" | "stats" | "versions";
 
 export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: EmailLead[]; platforms: Platform[]; events: CalEvent[]; stats: Snapshot[]; versions: Version[]; loadError: string }) {
@@ -109,6 +115,7 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
   const [over, setOver] = useState<string | null>(null);
   const dragId = useRef<string | null>(null);
 
+  const versionOf = useMemo(() => new Map(props.versions.filter((v) => v.status !== "withdrawn").map((v) => [v.jobId, v])), [props.versions]);
   const cfg = VIEWS[view], items = data[view];
   const setItems = (col: View, fn: (all: Item[]) => Item[]) => setData((d) => ({ ...d, [col]: fn(d[col]) }));
   const shown = useMemo(() => {
@@ -116,9 +123,10 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
     const found = q ? items.filter((j) => Object.values(j).join(" ").toLowerCase().includes(q)) : items;
     return view === "jobs" && tier ? found.filter((j) => tierOf(j) === tier) : found;
   }, [items, query, view, tier]);
-  /* Roles: best match first (founding, then product and platform, then the rest). Inside a group, the nearest next step first. */
+  /* Roles: best match first (founding, then product and platform, then the rest). Inside a group, the nearest next step first.
+     Ready to send is the sending order: the newest ad first, and on the same day the ones marked "Check first" last. */
   const rank = (j: Item) => (view === "jobs" ? tierOf(j) : "");
-  const inStatus = (s: string) => shown.filter((j) => j.status === s).sort((a, b) => rank(a).localeCompare(rank(b)) || (a.nextDate || "9999").localeCompare(b.nextDate || "9999") || b.updatedAt.localeCompare(a.updatedAt));
+  const inStatus = (s: string) => shown.filter((j) => j.status === s).sort((a, b) => (s === "ready" ? (b.postedAt || "").localeCompare(a.postedAt || "") || +isCheck(a) - +isCheck(b) : 0) || rank(a).localeCompare(rank(b)) || (a.nextDate || "9999").localeCompare(b.nextDate || "9999") || b.updatedAt.localeCompare(a.updatedAt));
   const copyEmails = async () => { await navigator.clipboard.writeText(shown.filter((j) => j.status === "todo").map((j) => j.email).join(", ")); setCopied(true); setTimeout(() => setCopied(false), 1800); };
   const count = (col: View, s: string) => data[col].filter((j) => j.status === s).length;
   const isDue = (j: Item, closed: string) => !!j.nextDate && j.nextDate <= today() && j.status !== closed;
@@ -137,11 +145,11 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
   const move = (item: Item, status: string) => {
     if (item.status === status) return;
     const k = cfg.doneKey;
-    patch(view, item, { status, ...(k && status !== cfg.first && status !== "human" && !item[k] ? { [k]: today() } : {}) });
+    patch(view, item, { status, ...(k && !NOT_SENT.includes(status) && status !== cfg.first && !item[k] ? { [k]: today() } : {}), ...(item.status === "ready" && status === "applied" ? { nextStep: "", nextDate: "" } : {}) }); // sent: the note on how to apply is done
   };
   const save = async (input: Record<string, string>, id?: string) => {
     const k = cfg.doneKey;
-    if (k && input.status !== cfg.first && input.status !== "human" && !input[k]) input[k] = today();
+    if (k && !NOT_SENT.includes(input.status) && input.status !== cfg.first && !input[k]) input[k] = today();
     if (id) { const { item } = await api<{ item: Item }>(`/api/work/${view}/${id}`, "PATCH", input); setItems(view, (all) => all.map((j) => (j.id === id ? item : j))); }
     else { const { item } = await api<{ item: Item }>(`/api/work/${view}`, "POST", input); setItems(view, (all) => [item, ...all]); setTab((t) => ({ ...t, [view]: item.status })); }
     setEditing(null); setError("");
@@ -250,8 +258,9 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
                   onDragLeave={() => setOver((o) => (o === s ? null : o))}
                   onDrop={() => { const item = items.find((j) => j.id === dragId.current); setOver(null); if (item) move(item, s); }}>
                   <h2><i />{label}<b>{list.length}</b></h2>
-                  {list.length === 0 && <p className="w-empty">{n === 0 ? (view === "jobs" ? "Roles you want to apply for land here." : view === "emails" ? "Emails you collect for cold outreach land here." : "People you plan to message land here.") : "Nothing here yet."}</p>}
+                  {list.length === 0 && <p className="w-empty">{n === 0 ? (view === "jobs" ? "Roles you want to apply for land here." : view === "emails" ? "Emails you collect for cold outreach land here." : "People you plan to message land here.") : s === "ready" ? "Roles with their portfolio, CV and cover letter prepared land here." : "Nothing here yet."}</p>}
                   {list.map((j) => {
+                    const version = s === "ready" ? versionOf.get(j.id) : undefined;
                     const link = view === "jobs" ? j.url : view === "emails" ? j.email : j.handle;
                     return (
                       <article key={j.id} className="w-card" data-closed={s === closed} draggable onDragStart={() => { dragId.current = j.id; }}>
@@ -264,13 +273,25 @@ export function Tracker(props: { jobs: Job[]; contacts: Contact[]; emails: Email
                             <><span className="w-company">{j.name || j.company || j.email}</span><span className="w-role">{[j.title, j.name ? j.company : ""].filter(Boolean).join(" · ")}</span>
                               <span className="w-meta">{[view === "emails" ? "" : j.channel, j.about].filter(Boolean).join(" · ")}</span></>
                           )}
-                          {(j.nextStep || j.nextDate) && <span className="w-next" data-late={isDue(j, closed)}>{j.nextDate && <b>{nice(j.nextDate)}</b>}{j.nextStep || "Follow up"}</span>}
+                          {s === "ready" && j.postedAt && <span className="w-meta">Posted {nice(j.postedAt)}</span>}
+                          {(j.nextStep || j.nextDate) && <span className="w-next" data-late={isDue(j, closed) || (s === "ready" && isCheck(j))}>{j.nextDate && <b>{nice(j.nextDate)}</b>}{j.nextStep || "Follow up"}</span>}
                           {cfg.doneKey && j[cfg.doneKey] && <span className="w-meta">{view === "jobs" ? "Applied" : "Sent"} {nice(j[cfg.doneKey])}</span>}
                           {view === "jobs" && s === "interview" && <span className="w-prep">Prepare →</span>}
                         </Main>
+                        {version && (
+                          <div className="w-ready">
+                            <span className="w-version-links">
+                              <a href={`/${version.slug}`} target="_blank" rel="noreferrer">Portfolio</a>
+                              <a href={`/${version.slug}/cv`} target="_blank" rel="noreferrer">CV</a>
+                              <a href={`/${version.slug}/cover-letter`} target="_blank" rel="noreferrer">Letter</a>
+                              {version.adUrl && <a href={version.adUrl} target="_blank" rel="noreferrer">Apply page</a>}
+                            </span>
+                            {version.gaps && <details className="w-gaps"><summary>They also ask for</summary>{version.gaps.split("\n").filter(Boolean).map((x) => <span key={x}>{x}</span>)}</details>}
+                          </div>
+                        )}
                         <div className="w-card-foot">
                           {link ? <a href={href(link)} target="_blank" rel="noreferrer">{link.includes("@") && !link.startsWith("http") ? link : `${host(link)} ↗`}</a> : <span />}
-                          {n === 0 && cfg.quick
+                          {(n === 0 || s === "ready") && cfg.quick
                             ? <button className="w-mini" onClick={() => move(j, cfg.quick![0])}>{cfg.quick[1]}</button>
                             : <span className="w-right">{view === "jobs" && s === "interview" && <button className="w-mini w-mini-ghost" onClick={() => setEditing(j)}>Edit</button>}<select aria-label="Status" value={j.status} onChange={(e) => move(j, e.target.value)}>{cfg.statuses.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></span>}
                         </div>

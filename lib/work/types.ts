@@ -8,9 +8,9 @@ export const isCol = (v: string): v is Col => (COLLECTIONS as readonly string[])
 
 type Base = { id: string; createdAt: string; updatedAt: string };
 
-export const STATUSES = ["saved", "human", "applied", "interview", "offer", "rejected"] as const;
+export const STATUSES = ["saved", "ready", "human", "applied", "interview", "offer", "rejected"] as const;
 export type Status = (typeof STATUSES)[number];
-export const STATUS_LABEL: Record<Status, string> = { saved: "To apply", human: "Needs you", applied: "Applied", interview: "Interview", offer: "Offer", rejected: "Closed" };
+export const STATUS_LABEL: Record<Status, string> = { saved: "To apply", ready: "Ready to send", human: "Needs you", applied: "Applied", interview: "Interview", offer: "Offer", rejected: "Closed" };
 /* Priority: 1 founding engineer, 2 product or platform engineer, 3 everything else. Empty means "decide from the title". */
 export const TIERS = ["1", "2", "3"] as const;
 export type Tier = (typeof TIERS)[number];
@@ -19,7 +19,7 @@ export const tierOf = (job: Record<string, string | undefined>): Tier =>
   (TIERS as readonly string[]).includes(job.tier ?? "") ? (job.tier as Tier)
     : /founding|first engineer|founder/i.test(job.role ?? "") ? "1"
     : /product|platform/i.test(job.role ?? "") ? "2" : "3";
-export type JobInput = { company: string; role: string; url: string; location: string; source: string; salary: string; tier: string; status: Status; appliedAt: string; nextStep: string; nextDate: string; notes: string; steps: string };
+export type JobInput = { company: string; role: string; url: string; location: string; source: string; salary: string; tier: string; status: Status; postedAt: string; appliedAt: string; nextStep: string; nextDate: string; notes: string; steps: string };
 export type Job = Base & JobInput;
 
 export const CONTACT_STATUSES = ["todo", "sent", "replied", "call", "closed"] as const;
@@ -153,7 +153,7 @@ const SHAPES: Record<Col, { fields: Record<string, Field>; required: string[] }>
     required: ["company", "role"],
     fields: {
       company: (v) => text(v, 120), role: (v) => text(v, 160), url: link, location: (v) => text(v, 120), source: (v) => text(v, 80), salary: (v) => text(v, 80), tier: (v) => oneOf(["", ...TIERS], v, ""),
-      status: (v) => oneOf(STATUSES, v, "saved"), appliedAt: date, nextStep: (v) => text(v, 200), nextDate: date, notes: (v) => text(v, 6000), steps: (v) => text(v, 2000),
+      status: (v) => oneOf(STATUSES, v, "saved"), postedAt: date, appliedAt: date, nextStep: (v) => text(v, 200), nextDate: date, notes: (v) => text(v, 6000), steps: (v) => text(v, 2000),
     },
   },
   contacts: {

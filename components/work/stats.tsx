@@ -7,7 +7,7 @@ type Snap = { date: string; counts: string };
 export type Series = { label: string; color: string; values: number[] };
 
 /* Categorical slots in fixed order for the trend charts. */
-export const PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
+export const PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#7a5cd6"];
 const RANGES = [["14", "14 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All"]] as const;
 const label = (s: string) => at(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
@@ -75,7 +75,7 @@ export function Stats({ jobs, contacts, emails, events, stats = [] }: { jobs: Ro
       next7: events.filter((e) => e.date >= t && e.date <= addDays(t, 7)).length,
       due: [...jobs.filter((j) => j.status !== "rejected"), ...out.filter((c) => c.status !== "closed")].filter((j) => j.nextDate && j.nextDate < t).length,
       added7: jobs.filter((j) => localDay(j.createdAt) > addDays(t, -7)).length,
-      toApply: jobs.filter((j) => j.status === "saved").length, human: jobs.filter((j) => j.status === "human").length,
+      toApply: jobs.filter((j) => j.status === "saved").length, ready: jobs.filter((j) => j.status === "ready").length, human: jobs.filter((j) => j.status === "human").length,
     };
   }, [jobs, contacts, emails, events, weeks, t]);
 
@@ -160,6 +160,7 @@ export function Stats({ jobs, contacts, emails, events, stats = [] }: { jobs: Ro
           ]} />
           <ul className="r-list">
             <li><span>Still to apply</span><b>{r.toApply}</b></li>
+            <li><span>Ready to send</span><b>{r.ready}</b></li>
             <li><span>Needs your own step</span><b>{r.human}</b></li>
             <li><span>Follow-ups overdue</span><b data-warn={r.due > 0}>{r.due}</b></li>
             <li><span>Booked in the next 7 days</span><b>{r.next7}</b></li>

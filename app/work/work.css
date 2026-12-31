@@ -34,7 +34,7 @@ a.w-kicker:hover{color:var(--ink)}
 .w-col h2{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:2px 6px 12px}
 .w-col h2 b{margin-left:auto;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .w-col h2 i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
-[data-n="0"] h2 i{background:#9aa192}[data-n="1"] h2 i{background:#3f7fd6}[data-n="2"] h2 i{background:#e0a100}[data-n="3"] h2 i{background:#5c9a1b}[data-n="4"] h2 i{background:#b9beb1}
+[data-n="0"] h2 i{background:#9aa192}[data-n="1"] h2 i{background:#3f7fd6}[data-n="2"] h2 i{background:#e0a100}[data-n="3"] h2 i{background:#5c9a1b}[data-n="4"] h2 i{background:#b9beb1}[data-n="5"] h2 i{background:#7a5cd6}[data-n="6"] h2 i{background:#b9beb1}
 .w-empty{font-size:13px;color:var(--muted);padding:6px 6px 10px;line-height:1.5}
 .w-card{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:8px;box-shadow:0 4px 14px #1d24190a;transition:box-shadow .2s,transform .2s;cursor:grab}
 .w-card:hover{box-shadow:0 10px 26px #1d241917;transform:translateY(-1px)}
@@ -732,6 +732,11 @@ i[data-tone=ink]{background:var(--ink)}i[data-tone=lime]{background:var(--lime);
 .w-version-links a{text-decoration:underline;text-underline-offset:3px}
 .w-gaps{display:flex;flex-direction:column;gap:3px;margin-top:12px;font-size:13px}
 .w-gaps b{font-weight:600}
+.w-ready{padding:0 14px 12px}
+.w-ready .w-version-links{margin-top:0}
+.w-ready .w-gaps{display:block;margin-top:8px;font-size:12.5px;line-height:1.45}
+.w-ready summary{cursor:pointer;color:var(--muted)}
+.w-ready .w-gaps span{display:block;margin-top:5px}
 /* "What I'm looking for next", per job */
 .w-next-for{padding:0 24px 4px;font-size:13.5px;line-height:1.55;color:var(--muted)}
 .w-next-point{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}
