@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from "react";
-import { about, ai, education, intro, method, origin, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
+import { about, agentStack, ai, education, intro, method, origin, person, pitch, projects, slides, stack, work, type Work } from "@/lib/content";
 import { Album } from "./album";
 import { track } from "./clarity";
 import { useContent } from "./content-provider";
@@ -10,7 +10,6 @@ import { Logo } from "./logo";
 import { SafeImg } from "./safe-img";
 
 
-const STACK_PAGES = [stack.slice(0, 3), stack.slice(3)];
 type ChapterId = "hero" | "story" | "experience" | "work" | "education" | "projects" | "stack" | "ai" | "method" | "about" | "next" | "contact";
 const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "hero", label: "Start", count: 1 },
@@ -19,7 +18,7 @@ const CHAPTERS: { id: ChapterId; label: string; count: number }[] = [
   { id: "work", label: "Work", count: work.length },
   { id: "education", label: "Studies", count: education.length },
   { id: "projects", label: "Projects", count: projects.length },
-  { id: "stack", label: "Skills & stack", count: STACK_PAGES.length },
+  { id: "stack", label: "Skills & stack", count: 2 },
   { id: "ai", label: "AI", count: ai.length },
   { id: "method", label: "How I work", count: method.length },
   { id: "about", label: "About me", count: 2 },
@@ -382,28 +381,47 @@ const ExperienceChapter = memo(function ExperienceChapter() {
   );
 });
 
+/* Two pages: how I build AI agents, layer by layer, then the product and platform around them. */
 const StackChapter = memo(function StackChapter({ k, d }: { k: number; d: number }) {
+  const page = (j: number) => ({ className: "item item-page item-stack", style: itemStyle(j, k, d), "aria-hidden": j !== k, inert: j !== k });
   return (
     <>
-      {STACK_PAGES.map((groups, j) => (
-        <article key={j} className="item item-page item-stack" style={itemStyle(j, k, d)} aria-hidden={j !== k} inert={j !== k}>
-          <div className="splash" aria-hidden><i /><i /><i /></div>
-          <div className="chapter-head">
-            <h2 className="chapter-title">Skills &amp; stack</h2>
-            <p className="legend"><span data-level="Advanced">Advanced</span><span data-level="Intermediate">Intermediate</span></p>
-          </div>
-          <div className="skill-grid">
-            {groups.map(([group, items]) => (
-              <section key={group} className="skill-card">
-                <h3>{group}</h3>
-                <ul>
-                  {items.map(([name, level]) => <li key={name}><span>{name}</span><em data-level={level}>{level}</em></li>)}
-                </ul>
-              </section>
-            ))}
-          </div>
-        </article>
-      ))}
+      <article {...page(0)}>
+        <div className="splash" aria-hidden><i /><i /><i /></div>
+        <div className="chapter-head">
+          <h2 className="chapter-title">Skills &amp; stack</h2>
+          <p>How I build AI agents, layer by layer.</p>
+        </div>
+        <ol className="agent-stack">
+          {agentStack.map((l) => (
+            <li key={l.name}>
+              <h3>{l.name}</h3>
+              <p>{l.text}</p>
+              <div>
+                <ul className="agent-tools">{l.tools.map((t) => <li key={t}>{t}</li>)}</ul>
+                <small data-testing={l.testing}>{l.where}{l.testing && <b>In testing</b>}</small>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </article>
+      <article {...page(1)}>
+        <div className="splash" aria-hidden><i /><i /><i /></div>
+        <div className="chapter-head">
+          <h2 className="chapter-title">The rest of the stack</h2>
+          <p className="legend"><span data-level="Advanced">Advanced</span><span data-level="Intermediate">Intermediate</span></p>
+        </div>
+        <div className="skill-grid">
+          {stack.map((g) => (
+            <section key={g.name} className="skill-card">
+              <h3>{g.name}</h3>
+              <p>{g.text}</p>
+              <ul>{g.tools.map(([name, level]) => <li key={name} data-level={level}>{name}<span className="sr-only"> ({level})</span></li>)}</ul>
+              <small>{g.where}</small>
+            </section>
+          ))}
+        </div>
+      </article>
     </>
   );
 });

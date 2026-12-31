@@ -314,13 +314,21 @@ export const experience: Role[] = [
 ]
 
 export type Level = "Advanced" | "Intermediate";
-export const stack: [string, [string, Level][]][] = [
-  ["AI & soft skills", [["AI/ML integration", "Advanced"], ["Prompt engineering", "Advanced"], ["TensorFlow / OpenAI APIs", "Advanced"], ["Team leadership", "Advanced"], ["Agile / Scrum", "Advanced"], ["System architecture", "Advanced"], ["Client relations", "Advanced"]]],
-  ["Frontend", [["React.js & Next.js", "Advanced"], ["TypeScript / JavaScript", "Advanced"], ["Tailwind CSS", "Advanced"], ["HTML5 & CSS3", "Advanced"], ["Responsive design", "Advanced"], ["Figma (UI/UX)", "Advanced"]]],
-  ["Backend", [["Node.js / Express.js", "Advanced"], ["Python / Django / FastAPI", "Advanced"], ["GraphQL", "Advanced"], ["REST API design", "Advanced"], ["C# / .NET", "Advanced"], ["Java / Spring Boot", "Intermediate"], ["Apache Kafka", "Intermediate"]]],
-  ["Cloud & data", [["AWS (Lambda, S3, RDS, EC2)", "Intermediate"], ["PostgreSQL / MongoDB", "Advanced"], ["Elasticsearch / OpenSearch", "Intermediate"], ["Firebase", "Advanced"], ["Grafana", "Advanced"]]],
-  ["DevOps", [["Docker & Kubernetes", "Advanced"], ["CI/CD pipelines", "Advanced"], ["Git & GitHub", "Advanced"], ["JFrog", "Advanced"], ["SSH & PowerShell", "Advanced"]]],
-  ["Infrastructure as code", [["Terraform", "Intermediate"], ["AWS CloudFormation", "Intermediate"], ["Cloud resource provisioning", "Intermediate"], ["State management", "Advanced"]]],
+/* A tool is named only if it was really used. "testing" means built and tested, not live in a product yet. */
+export type AgentLayer = { name: string; text: string; tools: string[]; where: string; testing?: true };
+export const agentStack: AgentLayer[] = [
+  { name: "Orchestration", text: "Runs the agents as a graph: each has one job, and a run can stop, wait for a person and go on.", tools: ["LangGraph", "LangChain"], where: "New engines for Growmark and Vornify", testing: true },
+  { name: "Guardrails", text: "Answers in a fixed shape, claims checked against their source, and a person who approves.", tools: ["Structured outputs", "Zod", "Human approval"], where: "New engines for Growmark and Vornify", testing: true },
+  { name: "Models", text: "The part that reads, writes and judges. I pick the model for the task.", tools: ["Claude API", "OpenAI API", "Groq"], where: "Claude and Groq run in Vornify" },
+  { name: "Agents at work", text: "Agents that research companies, write code and use a browser.", tools: ["Claude Code", "Playwright"], where: "Growmark and my daily work" },
+  { name: "Machine learning", text: "The theory under it all: how models learn, and where they fail.", tools: ["TensorFlow"], where: "AI and machine learning were my focus at KTH" },
+];
+export type StackGroup = { name: string; text: string; tools: [string, Level][]; where: string };
+export const stack: StackGroup[] = [
+  { name: "Frontend", text: "What people see and use.", tools: [["React", "Advanced"], ["Next.js", "Advanced"], ["TypeScript", "Advanced"], ["JavaScript", "Advanced"], ["Tailwind CSS", "Advanced"], ["Figma", "Advanced"]], where: "Telia, Coredination, Growmark, Vornify" },
+  { name: "Backend", text: "APIs and the rules behind them.", tools: [["Python", "Advanced"], ["Django", "Advanced"], ["FastAPI", "Advanced"], ["Node.js", "Advanced"], ["C# / .NET", "Advanced"], ["GraphQL", "Advanced"], ["REST APIs", "Advanced"], ["Java / Spring Boot", "Intermediate"]], where: "Symetri, Telia, Coredination" },
+  { name: "Data", text: "Storing it, moving it and finding it again.", tools: [["PostgreSQL", "Advanced"], ["MongoDB", "Advanced"], ["Firebase", "Advanced"], ["Kafka", "Intermediate"], ["Elasticsearch", "Intermediate"]], where: "Telia, Coredination, Vornify" },
+  { name: "Cloud & delivery", text: "Getting it live, and keeping it there.", tools: [["Docker", "Advanced"], ["Kubernetes", "Advanced"], ["CI/CD", "Advanced"], ["Grafana", "Advanced"], ["AWS", "Intermediate"], ["Terraform", "Intermediate"]], where: "Telia, Coredination" },
 ];
 
 /* AI: how I use it, and why I can be trusted with it. */
