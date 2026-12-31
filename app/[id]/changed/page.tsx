@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { changesOf } from "@/lib/changes";
 import { parseVersion, SLUG } from "@/lib/record";
 import { isSignedIn } from "@/lib/work/auth";
-import { findBy } from "@/lib/work/store";
+import { find, findBy } from "@/lib/work/store";
 import "./changed.css";
 
 /* /<id>/changed: what was changed for one job ad, and why. Private: it names the company, so it opens only when signed in. */
@@ -19,7 +19,7 @@ export default async function ChangedPage({ params }: { params: Promise<{ id: st
   if (!(await isSignedIn())) redirect("/work");
   const v = await findBy("versions", "slug", id);
   if (!v) notFound();
-  const job = v.jobId ? await findBy("jobs", "id", v.jobId) : null;
+  const job = v.jobId ? await find("jobs", v.jobId) : null;
   const c = changesOf(parseVersion(v.data)), m = c.match;
   const total = m ? m.used.length + m.testing.length + m.fresh.length : 0;
   const gaps = (v.gaps ?? "").split("\n").filter(Boolean);
